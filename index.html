@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-radius="sharp" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AlphaX：A 股日线回测软件，跑在自己电脑上</title>
+<meta name="description" content="解析通达信日线包，用 BackTrader 按 A 股规则回测，支持 QMT 风格脚本、因子研究和 25 个 MCP 工具。本地运行，现在免费。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AlphaX：A 股日线回测软件，跑在自己电脑上">
+<meta property="og:description" content="本地解析通达信日线包，按 A 股规则撮合，支持 QMT 风格脚本与 25 个 MCP 工具。现在免费。">
+<meta property="og:image" content="https://alphax.tututu.icu/share.jpg">
+<meta property="og:url" content="https://alphax.tututu.icu/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#18191b">
+<link rel="canonical" href="https://alphax.tututu.icu/">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #18191b; --p-surface: #222427; --p-ink: #eff0f1; --p-muted: #b4b6ba;
+  --p-accent: #ff4a1f; --p-accent-ink: #18191b; --p-action: #ff4a1f; --p-action-ink: #18191b;
+  --p-inv-bg: #eff0f1; --p-inv-surface: #dedfe0; --p-inv-ink: #18191b; --p-inv-muted: #5b5c5e;
+  --p-inv-accent: #18191b; --p-inv-accent-ink: #eff0f1; --p-inv-action: #18191b; --p-inv-action-ink: #eff0f1;
+  --font-display: "Urbanist", system-ui, sans-serif;
+  --font-text: "Urbanist", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+/* the kits' fragments read --fx-* ; on a dark page the page's own --bg would make them black on black.
+   Give every UI fragment the lit surface cards.md wants for a ground that holds UI. */
+.ui { --fx-bg: #f4f2ef; --fx-surface: #e9e6e1; --fx-ink: #17181a; --fx-muted: #5c5f63; --fx-accent: #d63c15; --fx-accent-ink: #ffffff; }
+.bt { --u-bg: #f4f2ef; --u-surface: #e9e6e1; --u-ink: #17181a; --u-muted: #5c5f63; --u-accent: #d63c15; --u-line: rgb(0 0 0 / .08); --u-line-2: rgb(0 0 0 / .14); --u-border: rgb(0 0 0 / .12); --u-fill: #ece9e4; --u-fill-2: #e2ded8; --u-fill-3: #d8d4cd; --u-text-2: #3b3e42; --u-muted: #5c5f63; --u-accent-text: #b23410; }
+
+  /* a phone: one gap between sections, whichever ground follows */
+  @media (max-width: 639px) {
+    .section { padding-block: var(--padt-phone, 96px) var(--padb-phone, 48px); }
+    #flow, #plan, #faq { padding-bottom: var(--padb-phone, 48px); }
+    .tiers__foot { margin-bottom: 0; }
+    #plan .tiers { margin-bottom: 0; }
+    #faq .faq > :last-child { border-bottom: 0; }
+  }
+  /* a phone: the diagram is the second screen's picture, so the rows come first */
+  @media (max-width: 639px) {
+    #ledger { --hm: 2; }
+    #ledger .ledger-grid { display: flex; flex-direction: column; }
+    #ledger .ledger-fig { order: -1; min-height: 420px; margin: 0 0 var(--s-4); }
+    #ledger .ledger-rows > li { padding-block: var(--s-2); }
+    #ledger .ledger-rows p { font-size: 14px; line-height: 1.5; }
+  }
+  /* a phone: each download card is two lines and a button beside them, so the section holds two screens */
+
+  /* the hero's one notice line, in the system's own place above the h1 */
+  .hero--centred .hero-notice { margin: 0 auto; color: var(--muted); font-size: var(--t-small); }
+  /* the pause disc on the hero's effect sits on the near-black ground: a visible ring of its own */
+  /* the pause disc on the hero's effect: a plain opaque disc in the page's own ink, so the ring reads */
+  .hero__window .loop-pause { background: #eff0f1; color: #17181a; border: 2px solid #17181a; box-shadow: 0 2px 10px rgb(0 0 0 / .5); }
+  .hero__window .loop-pause:focus-visible { outline: 3px solid #ff4a1f; outline-offset: 3px; background: #ffffff; }
+
+  .app .ui-win__search { min-width: 0; flex: 0 1 auto; }
+  .app .ui-win__ph { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* the hand-written breaktest window: a phone drops the search field before the bar can crowd */
+  @media (max-width: 639px) { .app .ui-win__search { display: none; } }
+  @media (max-width: 359px) { .app .ui-win__search, .ui-win__search { display: none; } }
+
+  /* the code fragment's own lit ground, so a token over it reads at 4.5:1 */
+  .ui-code__pre { background: #f4f2ef; overflow: visible; }
+  .ui-code__ln { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ui-code__ln.is-mark { background: color-mix(in oklab, #d63c15 10%, #f4f2ef); }
+  .ui-code__pre code, .ui-card .ui-code__pre { color: #1b1c1e; }
+  #features .ui-code { --u-muted: #414448; --u-soft: #5a5d61; }
+  .ui-code .n, .ui-code .c { color: #414448; }
+  .ui-code__ln::before { color: #4a4d51; }   /* on the #f4f2ef panel: 7.4:1 */
+  .ui-code__ln.is-mark::before { color: #17181a; }
+
+  /* 320: the bar keeps the logo and the menu button, the button moves into the sheet */
+  @media (max-width: 359px) {
+    .dl > .card { display: block !important; }
+    .dl .btn { width: 100% !important; margin-top: var(--s-3); }
+    .dl__steps li:nth-child(2) { display: none; }
+    .nav__actions .btn { display: none; }
+    .nav__logo { font-size: 18px; }
+    .nav__bar { gap: var(--s-3); }
+  }
+  /* the features' fragment panels: a narrow phone lets the fragment take the panel's width rather than overflow it */
+  @media (max-width: 639px) {
+    #features .stage > .at-corner, #features .stage > .at-rise { left: 16px !important; right: 16px !important; width: auto !important; max-width: none !important; }
+    #features .ui { max-width: 100%; }
+  }
+
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/code/fragment.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/stat/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/iris-opens/moment.js">
+<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
+<style>
+  /* the product window: the backtest result, in the kit's UI tokens */
+  .bt { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-height: 0; color: var(--u-ink); background: var(--u-bg); font: 400 13px/20px var(--ui-font, var(--font-text)); }
+  .bt__bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--u-border); }
+  .bt__crumb { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bt__crumb i { font-style: normal; color: var(--u-muted); }
+  .bt__tabs { display: flex; gap: 4px; margin-left: auto; }
+  .bt__tab { padding: 2px 8px; border-radius: 6px; color: var(--u-muted); font-size: 12px; }
+  .bt__tab.is-on { background: var(--u-fill-2); color: var(--u-ink); }
+  .bt__body { display: grid; gap: 14px; padding: 14px; align-content: start; min-height: 0; }
+  .bt__kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .bt__kpi small { display: block; color: var(--u-muted); font-size: 12px; line-height: 18px; }
+  .bt__kpi b { display: block; font: 500 19px/1.2 var(--font-mono); letter-spacing: -0.02em; }
+  .bt__kpi b.up { color: var(--u-accent-text); }
+  .bt__chart { position: relative; border: 1px solid var(--u-border); border-radius: 8px; padding: 10px 10px 6px; background: var(--u-fill); }
+  .bt__chart svg { display: block; width: 100%; height: 96px; }
+  .bt__chart .eq { fill: none; stroke: var(--u-accent); stroke-width: 1.8; }
+  .bt__chart .dd { fill: color-mix(in oklab, var(--u-accent) 16%, transparent); }
+  .bt__chart .base { stroke: var(--u-line-2); stroke-width: 1; }
+  .bt__cap { display: flex; justify-content: space-between; margin-top: 6px; color: var(--u-muted); font-size: 11px; }
+  .bt__trades { border: 1px solid var(--u-border); border-radius: 8px; overflow: hidden; }
+  .bt__tr { display: grid; grid-template-columns: 90px 44px minmax(0, 1fr) 90px; gap: 10px; align-items: center; padding: 7px 10px; border-top: 1px solid var(--u-line); font-size: 12px; }
+  .bt__tr:first-child { border-top: 0; }
+  .bt__tr--head { color: var(--u-muted); background: var(--u-fill); }
+  .bt__tr time { font-family: var(--font-mono); font-size: 11px; color: var(--u-muted); }
+  .bt__side { display: inline-flex; align-items: center; justify-content: center; height: 20px; border-radius: 5px; font-size: 11px; font-weight: 500; background: var(--u-tint); color: var(--u-accent-text); }
+  .bt__side.sell { background: var(--u-fill-3); color: var(--u-text-2); }
+  .bt__tr b { font: 500 12px/20px var(--font-mono); text-align: right; }
+  .bt__note { display: flex; gap: 8px; align-items: center; color: var(--u-muted); font-size: 12px; }
+  .bt__note em { font-style: normal; color: var(--u-accent-text); }
+  @media (max-width: 639px) {
+    .bt__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bt__tr { grid-template-columns: 78px 40px minmax(0, 1fr) 72px; }
+    .bt__tr:nth-child(n+5) { display: none; }
+    .bt__body { overflow: visible; }
+    .bt__trades { overflow: visible; }
+    .bt__note { display: none; }
+  }
+
+  /* the product frame (app-frame): the list beside the open result */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; align-self: start; }
+  .app > .app__pane--open { align-self: stretch; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 56px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  .app .bt__body { padding: 16px; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 232px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) { .app.ui { grid-template-rows: minmax(0, 1fr); } .app > .app__pane--list { display: none; } .app > .app__pane + .app__pane { border-top: 0; } }
+
+  /* three mistakes: the problem and today's way on the left, the fee panel and our way on the right */
+  .cmp-legend { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: grid; gap: 0; }
+  .cmp-legend li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--s-4); align-items: baseline; padding: var(--s-4) 0; border-top: 1px solid var(--line); }
+  .cmp-legend b { font: 500 var(--t-body)/1.4 var(--font-text); white-space: nowrap; }
+  .cmp-legend span { color: var(--muted); font-size: var(--t-small); line-height: 1.55; }
+  .cmp { margin-top: var(--s-7); }
+  @media (max-width: 767px) { .cmp__row > div { margin-left: 0 !important; padding-left: 0 !important; } }
+  .cmp__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--card-gap); padding-bottom: var(--s-3); }
+  .cmp__head span { color: var(--muted); font: 500 var(--t-label)/1.2 var(--font-text); }
+  .cmp__row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--card-gap); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .cmp__name { grid-column: span 4; }
+  .cmp__name h3 { font: 500 var(--t-card)/1.3 var(--font-text); margin-bottom: 4px; }
+  .cmp__name p { color: var(--muted); font-size: var(--t-small); }
+  .cmp__now { grid-column: span 3; color: var(--muted); font-size: var(--t-small); }
+  .cmp__ours { grid-column: span 5; color: var(--ink); font-size: var(--t-small); }
+  @media (max-width: 767px) {
+    .cmp__head { display: none; }
+    .cmp__row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .cmp__name, .cmp__now, .cmp__ours { grid-column: auto; }
+    .cmp__name, .cmp__now, .cmp__ours { padding-left: 0; }
+    .cmp__now::before { content: "现在："; color: var(--muted); }
+    .cmp__ours::before { content: "AlphaX："; color: var(--accent); font-weight: 500; }
+  }
+
+  /* the backtest parameter panel */
+  .fee-card { display: grid; gap: 0; background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .fee__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--u-border); }
+  .fee__title { font-weight: 500; }
+  .fee__rows { padding: 4px 16px; }
+  .fee__row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr); gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--u-line); font-size: 13px; }
+  .fee__row:first-child { border-top: 0; }
+  .fee__row b { font: 500 13px/20px var(--font-mono); color: var(--u-accent-text); }
+  .fee__row em { font-style: normal; color: var(--u-muted); font-size: 12px; }
+  .fee__row.is-on { background: color-mix(in oklab, var(--u-accent) 8%, transparent); margin-inline: -16px; padding-inline: 16px; }
+  .fee__note { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--u-border); color: var(--u-muted); font-size: 12px; }
+  .fee__note svg { width: 14px; height: 14px; flex: none; color: var(--u-accent-text); }
+
+  /* the doc window in the FAQ's left column: real hits, not a screenshot */
+  .faq-side { margin-top: var(--s-6); }
+  .faq-side .ui { border: 1px solid var(--u-border); border-radius: var(--u-r); overflow: hidden; background: var(--u-bg); box-shadow: var(--u-shadow); }
+  .doc__bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--u-border); }
+  .doc__find { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: var(--u-fill-2); color: var(--u-text-2); font-size: 12px; }
+  .doc__find .ui-icon { width: 14px; height: 14px; }
+  .doc__bar .ui-meta { margin-left: auto; color: var(--u-muted); font-size: 11px; }
+  .doc__hits { list-style: none; margin: 0; padding: 4px 0; }
+  .doc__hits li { display: grid; gap: 2px; padding: 9px 12px; font-size: 12px; }
+  .doc__hits li.is-on { background: color-mix(in oklab, var(--u-accent) 9%, transparent); box-shadow: inset 2px 0 0 var(--u-accent); }
+  .doc__hits b { font: 500 12px/16px var(--font-mono); color: var(--u-accent-text); }
+  .doc__hits span { color: var(--u-text-2); }
+
+  .plan-facts { display: grid; gap: 0; margin: var(--s-6) 0 0; }
+  .plan-facts > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: var(--s-3); align-items: baseline; padding: var(--s-3) 0; border-top: 1px solid var(--line); }
+  .plan-facts dt { color: var(--muted); font: 500 var(--t-label)/1.4 var(--font-text); }
+  .plan-facts dd { margin: 0; font-size: var(--t-small); }
+  .plan-callout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-4); align-items: center; padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+  .plan-callout__k { font: 500 var(--t-card)/1.3 var(--font-display); color: var(--ink); white-space: nowrap; }
+  .plan-callout__k::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--accent); vertical-align: .12em; }
+  @media (max-width: 639px) { .plan-callout { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); padding: var(--s-4); } }
+  .plan-callout p { color: var(--ink); font-size: var(--t-small); }
+  .tiers { margin-top: var(--s-5); }
+  /* the four tiers: one row each, the same rhythm as the fee panel */
+  .tiers { list-style: none; margin: 0; padding: 0; }
+  .tiers li { display: grid; grid-template-columns: 5rem auto minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 6px var(--s-4); align-items: center; padding: var(--s-6) 0; border-top: 1px solid var(--line); }
+  .tiers li > .tiers__bar { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; justify-content: flex-end; height: 6px; }
+  .tiers li:first-child { border-top: 2px solid var(--ink); }
+  .tiers__name { font: 500 var(--t-card)/1.3 var(--font-text); }
+  .tiers__now { font: 500 var(--t-small)/1.4 var(--font-text); color: var(--ink); white-space: nowrap; }
+  .tiers p { color: var(--ink); font-size: var(--t-small); }
+  .tiers__now { justify-self: start; }
+  .tiers__bar { justify-self: end; display: flex; gap: 4px; align-items: center; }
+  .tiers__bar i { display: block; width: 22px; height: 6px; border-radius: 3px; background: var(--line); }
+  .tiers__bar i.on { background: var(--accent); }
+  .tiers__foot { margin-top: var(--s-5); color: var(--muted); font-size: var(--t-small); }
+  @media (max-width: 639px) { .tiers li { grid-template-columns: auto auto minmax(0,1fr); } .tiers p { grid-column: 1 / -1; } .tiers__bar { grid-column: 3; justify-self: end; } }
+
+  /* ledger: the diagram beside the record, one screen */
+  #ledger .ledger-grid { margin-top: var(--s-6); align-items: stretch; }
+  #ledger .ledger-fig { display: grid; min-height: 520px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); padding: var(--s-5); }
+  #ledger .ledger-fig .dg { min-height: 0; height: 100%; }
+  #ledger .ledger-rows { margin-top: var(--s-5); }
+  /* a tablet stacks the record under the diagram: two screens there, the picture filling the first */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #ledger { --h: 2; }
+    #ledger .ledger-grid { display: flex; flex-direction: column; margin-top: var(--s-5); }
+    #ledger .ledger-grid > .span-5, #ledger .ledger-grid > .ledger-fig { grid-column: 1 / -1; }
+    #ledger .ledger-fig { order: -1; min-height: calc(100svh - var(--padt) - var(--t-h2) - var(--head-gap) - var(--s-6)); }
+    #ledger .ledger-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--card-gap); margin-top: var(--s-6); }
+    #ledger .ledger-rows > li { display: block; padding-block: var(--s-3); }
+    #ledger .ledger-rows .rows__value { display: block; text-align: left; margin-top: 2px; }
+    #ledger .ledger-rows p { font-size: 14px; line-height: 1.5; }
+  }
+  /* the statement sits one step above the h2, not four: 112 at 1440, and it wraps to two lines */
+  #research .mo-la__type { font-size: clamp(48px, 6.2vw, 112px); max-width: 24ch; letter-spacing: -0.03em; }
+  #research .mo-la__sub { color: var(--ink); }
+  /* where the data lives: ruled rows, so the statement keeps real content under it on every width */
+  #research .local-rows { margin-top: 0; }
+  #research .local-rows > li { grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); align-items: baseline; }
+  #research .local-rows .rows__name { font: 500 var(--t-card)/1.4 var(--font-text); }
+  #research .local-rows .path { font: 400 14px/1.5 var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
+  #research .local-rows p { grid-column: 2; color: var(--muted); }
+  @media (max-width: 639px) {
+    #research .local-rows > li:nth-child(n+4) { display: none; }
+    #research .mo-la__type { font-size: clamp(40px, 11.5vw, 72px); }
+    #research .local-rows { margin-top: var(--s-6); }
+  }
+  @media (max-width: 767px) {
+    #research .local-rows > li { grid-template-columns: minmax(0, 1fr); }
+    #research .local-rows p { grid-column: 1; }
+  }
+
+
+  /* the effect is the window's ground: clipped to it, so it cannot show beside the window */
+  .hero__window { position: relative; isolation: isolate; --fx-bg: #141517; --fx-surface: #1c1e21; --fx-ink: #eff0f1; --fx-muted: #8d9096; --fx-accent: #ff4a1f; --fx-accent-ink: #141517; --ground-bg: #141517; --ground-surface: #1c1e21; --ground-ink: #eff0f1; --ground-accent: #ff4a1f; }
+  .hero__window > .fx-canvas { z-index: 0; inset: 0; width: 100% !important; height: 100% !important; border-radius: inherit; }
+  .hero__window > .ly-piece { position: relative; z-index: 1; }
+  /* the window's tabs already read at 390; keep them inside the bar instead of running past it */
+  .bt__bar { min-width: 0; }
+  .bt__crumb { min-width: 0; flex: 1 1 auto; }
+  .bt__tabs { flex: 0 0 auto; }
+  @media (max-width: 639px) { .bt__tabs .bt__tab:nth-child(3) { display: none; } .bt__crumb i { display: none; } }
+  @media (max-width: 639px) {
+    #features .ui-code__ln:nth-of-type(n+7) { display: none; }
+    #features .ui-code__pre { overflow-x: hidden; }
+    #features .ui-code__ln { white-space: pre-wrap; word-break: break-all; }
+  }
+  /* a small real window in each download card, so a card is not text only */
+  .dl__shot { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); overflow: hidden; font-size: 12px; }
+  .dl__shot { min-height: 148px; display: grid; grid-template-rows: auto 1fr; }
+  .shot__bar { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .shot__ok { margin-left: auto; color: var(--ink); }
+  .shot__body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 10px 12px 12px; align-content: start; }
+  .shot__k { color: var(--muted); }
+  .shot__body b { font: 400 11px/1.6 var(--font-mono); overflow-wrap: anywhere; }
+  /* the directory window under the download cards */
+  .dl__path { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); overflow: hidden; }
+  .path__body { display: grid; gap: 0; padding: 4px 14px; }
+  .path__body > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: var(--t-small); }
+  .path__body > div:first-child { border-top: 0; }
+  .path__body span { color: var(--muted); }
+  .path__body b { font: 400 13px/1.5 var(--font-mono); color: var(--ink); overflow-wrap: anywhere; }
+  .path__note { padding: 10px 14px; color: var(--muted); font-size: var(--t-small); }
+  /* the mode and directory rows under the download cards */
+  .modes { margin-top: var(--s-2); }
+  .modes > li { gap: 2px var(--s-4); padding-block: var(--s-3); }
+  .modes .rows__name { font: 500 13px/1.6 var(--font-mono); color: var(--ink); }
+  .modes .rows__value { font-size: var(--t-small); color: var(--ink); white-space: normal; overflow-wrap: anywhere; text-align: right; max-width: 60%; }
+  .modes > li { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
+  .modes p { grid-column: 1 / -1; color: var(--muted); font-size: var(--t-small); }
+  /* download: three platform cards on the page's own 12 columns, so they end on the column lines */
+  .dl { margin-top: var(--s-7); }
+  .dl > .card { gap: var(--s-3); }
+  .dl__os { display: flex; align-items: center; gap: 12px; }
+  .dl__glyph { display: grid; place-items: center; width: 28px; height: 28px; font-size: 24px; line-height: 1; color: var(--ink); }
+  .dl__glyph--win { font-size: 22px; }
+  .dl__os h3 { font: 500 var(--t-card)/1.3 var(--font-text); }
+  .dl__file { font: 400 12px/18px var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+  .dl__steps { color: var(--ink); counter-reset: step; list-style: none; margin: 0; padding: 0; }
+  .dl__steps li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); gap: 6px; counter-increment: step; }
+  .dl__steps li + li { margin-top: 6px; }
+  .dl__steps li::before { content: counter(step); color: var(--muted); font: 500 12px/24px var(--font-mono); }
+  .dl .card .btn { width: 100%; margin-top: auto; }
+  /* the tonal secondary mixed against --bg reads too pale on a card's --surface: mix it against the card */
+  .dl .card .btn--secondary { background: color-mix(in oklab, var(--ink) 12%, var(--card)); color: var(--ink); }
+  .dl .card .btn--secondary:hover { background: color-mix(in oklab, var(--ink) 18%, var(--card)); }
+  /* a tablet keeps the three cards on 4 columns each: stacked they run past the section's two screens */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .dl > .card { grid-column: auto / span 4; }
+    .dl > .card { padding: var(--s-4); }
+    .dl__os { gap: 8px; }
+    .dl__glyph { width: 22px; height: 22px; font-size: 19px; }
+    .dl__glyph--win { font-size: 17px; }
+    .dl__os h3 { font-size: 16px; }
+    .dl__file { font-size: 11px; line-height: 16px; }
+    .dl__steps { font-size: 14px; line-height: 20px; }
+  }
+  /* 1024 to 1279: the cards' content runs a hair past two screens, so the rows above tighten */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    #download { --h: 2; }
+    #download .dl__shot { min-height: 100px; }
+    #download .dl__steps li + li { margin-top: 2px; }
+    #download .path__body > div { padding: 5px 0; }
+    #download .path__note { padding: 6px 14px; }
+    #download .dl-notes { margin-top: var(--s-4); }
+    #download .dl-notes .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--card-gap); }
+    #download .dl-notes .modes > li:nth-child(n+3) { display: none; }
+    #download .modes > li { padding-block: 4px; }
+    #download .dl > .card { gap: 6px; }
+    #download .dl__os img, #download .dl__glyph { width: 20px; height: 20px; font-size: 18px; }
+    #download .dl__steps li:nth-child(2) { display: none; }
+    #download .dl-notes { margin-top: var(--s-5); }
+    #download .modes > li { padding-block: var(--s-2); }
+    #download .dl { margin-top: var(--s-5); }
+    #download .grid + .grid { margin-top: var(--s-4); }
+    #download .dl > .card { padding: var(--s-4); gap: var(--s-2); }
+    #download .dl .btn { height: 40px; }
+    #download .modes > li { padding-block: var(--s-2); }
+  }
+
+  /* a phone: each download card is two lines and a button beside them, so the section holds two screens */
+  @media (max-width: 639px) {
+    .dl { grid-template-columns: minmax(0, 1fr) !important; }
+    .dl > .card { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto; gap: 4px var(--s-4); padding: var(--s-4) !important; min-height: 0; }
+    .dl__os { grid-column: 1; }
+    .dl__file { grid-column: 1; }
+    .dl__shot { display: grid !important; grid-column: 1 / -1; min-height: 0; }
+    .dl__shot .shot__body > *:nth-child(n+3) { display: none; }
+    .dl__steps { grid-column: 1; font-size: 14px; }
+    .dl__steps li:nth-child(2) { display: none; }
+    .dl .btn { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: auto; margin: 0; }
+    .dl-notes { margin-top: var(--s-3) !important; }
+    .dl-notes > .group, .dl-notes > .span-5 { display: none; }
+    .dl__path { min-height: 220px; display: grid; grid-template-rows: auto 1fr; }
+    .dl__path { margin-top: var(--s-4); }
+    .path__body > div:nth-child(n+4) { display: none; }
+    .path__note { display: none; }
+    #download { --hm: 2; }
+  }
+  /* ---------------------------------------------------------------- one type scale
+     Body text never goes under 15px on a 1440 desktop (Chinese needs it), labels are 15px,
+     card titles are the system's --t-card, and every small line uses the same three steps. */
+  :root { --t-small: 15px; --t-label: 15px; --t-lead: 18px; }
+  /* a heading inside a table row is a row label, not a section's title */
+  .cmp__name h3 { font: 500 var(--t-card)/1.35 var(--font-text); }
+  .t-small, .t-small.muted, p.t-small { font-size: var(--t-small); line-height: 1.55; }
+  /* cards.css pins a card title at 18px; the system's token is 20px from 1024 */
+  .card > h3 { font-size: var(--t-card); line-height: 1.3; }
+
+  /* the section bodies that were dropped to 14px come back to the body step */
+  #ledger .ledger-rows p,
+  .cmp__name p, .cmp__now, .cmp__ours,
+  .tiers p, .tiers__foot,
+  .modes p, .dl-notes p,
+  .dl__steps, #ledger .ledger-rows > li p { font-size: var(--t-body); line-height: 1.55; }
+  .tiers__now, .plan-callout p, .plan-facts dd { font-size: var(--t-small); }
+  .dl__file { font-size: 15px; line-height: 1.5; }
+  .dl__steps li::before { font: 500 15px/24px var(--font-mono); }
+  .dl__steps li { grid-template-columns: 1.1rem minmax(0, 1fr); }
+  .modes .rows__name { font: 500 15px/1.6 var(--font-mono); }
+  .modes .rows__value { font-size: var(--t-small); }
+  .path__body > div { font-size: var(--t-small); }
+  .path__body b { font: 400 15px/1.5 var(--font-mono); }
+  .path__note { font-size: var(--t-small); }
+  #research .local-rows .path { font: 400 15px/1.55 var(--font-mono); }
+  .shot__body b { font: 400 14px/1.5 var(--font-mono); }
+  .dl__shot { font-size: 13px; }
+  .fee__row { font-size: 14px; }
+  .fee__row b { font: 500 14px/20px var(--font-mono); }
+  .fee__row em, .fee__note { font-size: 13px; }
+  .doc__hits li, .doc__hits b { font-size: 13px; }
+  .doc__hits b { font: 500 13px/18px var(--font-mono); }
+  .doc__find { font-size: 13px; }
+  .hero-notice { font-size: var(--t-small); }
+
+  /* the four feature panels: one panel height for the row, and the fragment large on it (never a small card
+     floating in a big empty panel), cut by the panel's bottom as cards.md asks */
+  /* the four feature panels: one height for the row; each fragment keeps the width it was drawn for
+     (a stat is 420px, a checklist 340px) and is cut by the panel's foot, never stretched */
+  #features .panel { --p-h: 300px; overflow: clip; }
+  #features .stage { bottom: -24px; top: 0; height: auto; }
+  #features .stage > .at-corner.fit,
+  #features .stage > .at-rise.fit { width: calc(100% - 48px) !important; max-width: none !important; left: 24px !important; top: 24px !important; }
+  #features .stage > .fit > .ui-term,
+  #features .stage > .fit > .ui-code { width: 100%; min-height: 400px; }
+  #features .stage > .fit > .ui-checks,
+  #features .stage > .fit > .ui-stat { width: 100%; max-width: 420px; }
+  #features .stage--fade-b { --fade-h: 72px; }
+  /* 1024 to 1279: the row's content runs a few px past two screens, so the panels tighten */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    #features .panel { --p-h: 280px; }
+    #features .stage > .fit > .ui-term, #features .stage > .fit > .ui-code { min-height: 360px; }
+    #features .wrap > .grid:last-of-type .stage { padding: 18px 20px 0; }
+    #features .wrap > .grid:last-of-type .ui-checks__list li { padding-block: 6px; }
+    #features .wrap > .grid:last-of-type .ic-rows li { padding: 4px 0; }
+    #features .checks__note { margin-block: 6px 10px; padding-top: 8px; }
+  }
+  @media (min-width: 1440px) { #features .panel { --p-h: 340px; } }
+  /* the panel ground is a backdrop, not a picture: calm it so the fragment is the subject */
+  #features .panel { --fx-params: '{"drift":0,"grainMotion":0}'; }
+
+
+
+  /* the factor card's reading rows under its chart */
+  .ic-rows { margin: 0; padding: 4px 16px 14px; list-style: none; border-top: 1px solid var(--u-line); }
+  .ic-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--u-line); font-size: 13px; }
+  .ic-rows li:first-child { border-top: 0; }
+  .ic-rows span { color: var(--u-muted); }
+  .ic-rows b { font: 500 13px/20px var(--font-mono); color: var(--u-ink); }
+  .ic-rows em { font-style: normal; color: var(--u-muted); font-size: 12px; }
+
+  /* the two lower cards: the window's last row must sit above the panel's fade, so the fade only takes
+     the ground under it (cards.md: a fade never crops the point) */
+  /* the two lower cards: their windows end inside the panel, so no fade is needed on them — and a fade
+     over a list of rows would take the last two (cards.md: never fade the point) */
+  #features .wrap > .grid:last-of-type .ui-checks,
+  #features .wrap > .grid:last-of-type .ui-stat { min-height: 0 !important; }
+  /* the panel takes the height of the taller window in the row, not the 1H of the first row */
+  #features .wrap > .grid:last-of-type .panel { --p-h: auto; min-height: 0; flex: 0 0 auto; margin-bottom: 0; }
+  #features .wrap > .grid:last-of-type .stage { position: relative; inset: auto; height: auto; padding: 24px 24px 0; }
+  #features .wrap > .grid:last-of-type .stage > .fit { position: relative; inset: auto; width: 100% !important; max-width: none !important; }
+  #features .wrap > .grid:last-of-type .stage--fade-b { -webkit-mask: none; mask: none; }
+  #features .wrap > .grid:last-of-type .ui-checks__list { padding-bottom: 4px; }
+
+  /* the checklist's strikethrough is a "task done" cue: a pre-trade gate is a list of rules, not a to-do
+     list, so no line is drawn through them */
+  #features .ui-check__label::after { display: none; }
+  #features .ui-check.is-done .ui-check__label { color: var(--u-ink); }
+  .checks__note { margin: 8px 16px 14px; padding-top: 10px; border-top: 1px solid var(--u-line); color: var(--u-muted); font-size: 12px; line-height: 1.5; }
+
+  /* the statement and its rows sit as one screen: the type on the left line, the directories on the split */
+  #research .mo-la__sub { margin-top: var(--s-5); max-width: 34ch; }
+  #research .local-note { margin-top: var(--s-5); max-width: 34ch; color: var(--muted); font-size: var(--t-small); line-height: 1.6; }
+  #research .local-rows { margin-top: 0; }
+  /* the statement and the directory list share the screen's height instead of sitting at its top */
+  #research .wrap > .grid { align-content: center; min-height: calc(100svh - var(--padt) - var(--padb)); }
+  #research .local-rows > li { padding-block: var(--s-5); }
+  @media (max-width: 1023px) { #research .local-rows { margin-top: var(--s-6); } #research .wrap > .grid { min-height: 0; } }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero centred, palette graphite-safety-orange, pairing urbanist, nav nav-centre, close close-word,
+           footer footer-columns, rhythm surface-pairs, buttons tonal, mark arc
+     hero re-dealt from triptych: its 302px headline column cannot hold a Chinese h1 within hero-lines
+     effect: gradient-mesh, in the hero window only
+     moments: iris-opens (#ledger), letters-assemble (#research) -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">跳到正文</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>AlphaX</a>
+    <nav class="nav__links" aria-label="主导航">
+      <div class="nav__item"><a class="nav__link" href="#product">产品</a></div>
+      <div class="nav__item"><a class="nav__link" href="#features">功能</a></div>
+      <div class="nav__item"><a class="nav__link" href="#ledger">研究</a></div>
+      <div class="nav__item"><a class="nav__link" href="tutorial.html">教程</a></div>
+      <div class="nav__item"><a class="nav__link" href="pricing.html">价格</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#download">下载 AlphaX</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="菜单"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <p class="hero-notice">全部功能现在免费 · 四档待公布</p>
+        <h1 id="hero-h">A 股日线回测软件，给自己写策略的人</h1>
+        <p class="hero__lead">本地解析通达信沪深京日线包，12,012 个标的，解压后约 900MB。BackTrader 按 A 股规则撮合：T+1、整手 100 股、涨跌停、佣金与印花税都算进去。</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#download">下载 AlphaX<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+      </div>
+      <div class="hero__window" data-fx="gradient-mesh" data-fx-seed="7" role="img" aria-label="AlphaX 的回测结果窗口：双均线在 600519.SH 上的净值、KPI 与逐笔成交">
+        <div class="ly-piece bt" data-ui aria-hidden="true">
+          <div class="bt__bar">
+            <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="bt__crumb">600519.SH <i>· 双均线 · 2020-01-01 → 2024-12-31</i></span>
+            <span class="bt__tabs"><span class="bt__tab is-on">结果</span><span class="bt__tab">成交</span><span class="bt__tab">报告</span></span>
+          </div>
+          <div class="bt__body">
+            <div class="bt__kpis">
+              <div class="bt__kpi"><small>总收益</small><b class="up">+18.4%</b></div>
+              <div class="bt__kpi"><small>年化</small><b>+3.4%</b></div>
+              <div class="bt__kpi"><small>最大回撤</small><b>−12.6%</b></div>
+              <div class="bt__kpi"><small>交易</small><b>24 笔</b></div>
+            </div>
+            <div class="bt__chart">
+              <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true">
+                <path class="base" d="M0 78.5H400"/>
+                <path class="dd" d="M0 62 26 57 52 64 78 55 104 60 130 49 156 54 182 44 208 50 234 38 260 46 286 33 312 41 338 27 364 34 400 22V96H0Z"/>
+                <path class="eq" d="M0 62 26 57 52 64 78 55 104 60 130 49 156 54 182 44 208 50 234 38 260 46 286 33 312 41 338 27 364 34 400 22"/>
+              </svg>
+              <div class="bt__cap"><span>2020-01</span><span>净值 vs 基准 000300.SH</span><span>2024-12</span></div>
+            </div>
+            <div class="bt__trades">
+              <div class="bt__tr bt__tr--head"><span>日期</span><span>方向</span><span>标的</span><span>成交额</span></div>
+              <div class="bt__tr"><time>2020-03-05</time><span class="bt__side">买入</span><span>600519.SH · 100 股</span><b>1,061.00</b></div>
+              <div class="bt__tr"><time>2021-02-18</time><span class="bt__side sell">卖出</span><span>600519.SH · 100 股</span><b>2,340.50</b></div>
+              <div class="bt__tr"><time>2022-11-02</time><span class="bt__side">买入</span><span>600519.SH · 100 股</span><b>1,428.00</b></div>
+            </div>
+            <div class="bt__note"><em>notes</em><span>涨停买不进 1 笔 · 资金不足缩量 1 笔</span></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="product" aria-labelledby="product-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5"><h2 id="product-h">一次回测，规则、成交和净值在同一屏</h2></div>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead">左边是策略脚本清单，右边是结果：KPI、净值、回撤、逐笔成交。脚本里的 print 进运行日志，报告是一个双击就能打开的 HTML。</p>
+          <a class="link" href="#features">看数据与策略怎么进来</a>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="AlphaX 的主窗口：左边是策略脚本清单，右边是双均线回测的净值曲线、KPI 与逐笔成交">
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="就绪" data-work="运行中" data-done="已完成">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">策略 <i>/</i> <b>QMT 脚本</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">搜索</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>我的策略<em>4</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>示例<em>6</em></span>
+                <span class="ui-win__label">分组</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>均线</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>选股</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>脚本</span><span>说明</span><span>状态</span><span>改动</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">双</span><span class="ui-win__who">双均线.py</span><span class="ui-win__sub">金叉买入、死叉清仓</span><span class="ui-win__st" data-st>就绪</span><span class="ui-win__age">2m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">RO</span><span class="ui-win__who">ROC_选股.py</span><span class="ui-win__sub">60 日变动速率排序</span><span class="ui-win__st" data-st>就绪</span><span class="ui-win__age">6m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">缺</span><span class="ui-win__who">缺口补足.py</span><span class="ui-win__sub">分档止盈止损</span><span class="ui-win__st is-you" data-st>运行中</span><span class="ui-win__age">11m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">测</span><span class="ui-win__who">基本框架测试.py</span><span class="ui-win__sub">每根 K 线打印收盘</span><span class="ui-win__st is-done" data-st>已完成</span><span class="ui-win__age">18m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">MAC</span><span class="ui-win__who">MACD_金叉.py</span><span class="ui-win__sub">DIF 上穿 DEA</span><span class="ui-win__st is-done" data-st>已完成</span><span class="ui-win__age">24m</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">K</span><span class="ui-win__who">KDJ_金叉.py</span><span class="ui-win__sub">J 值低位回升</span><span class="ui-win__st is-done" data-st>已完成</span><span class="ui-win__age">31m</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui>
+          <div class="bt" data-ui>
+            <div class="bt__bar">
+              <span class="bt__crumb">双均线.py <i>· 600519.SH · 2020-01-01 → 2024-12-31</i></span>
+              <span class="bt__tabs"><span class="bt__tab is-on">结果</span><span class="bt__tab">成交</span><span class="bt__tab">报告</span></span>
+            </div>
+            <div class="bt__body">
+              <div class="bt__kpis">
+                <div class="bt__kpi"><small>总收益</small><b class="up">+18.4%</b></div>
+                <div class="bt__kpi"><small>年化</small><b>+3.4%</b></div>
+                <div class="bt__kpi"><small>最大回撤</small><b>−12.6%</b></div>
+                <div class="bt__kpi"><small>夏普</small><b>0.34</b></div>
+              </div>
+              <div class="bt__chart">
+                <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="base" d="M0 78.5H400"/>
+                  <path class="dd" d="M0 62 26 57 52 64 78 55 104 60 130 49 156 54 182 44 208 50 234 38 260 46 286 33 312 41 338 27 364 34 400 22V96H0Z"/>
+                  <path class="eq" d="M0 62 26 57 52 64 78 55 104 60 130 49 156 54 182 44 208 50 234 38 260 46 286 33 312 41 338 27 364 34 400 22"/>
+                </svg>
+                <div class="bt__cap"><span>2020-01</span><span>净值 · 基准 000300.SH</span><span>2024-12</span></div>
+              </div>
+              <div class="bt__trades">
+                <div class="bt__tr bt__tr--head"><span>日期</span><span>方向</span><span>标的与数量</span><span>成交额</span></div>
+                <div class="bt__tr"><time>2020-03-05</time><span class="bt__side">买入</span><span>600519.SH · 100 股 · 整手</span><b>1,061.00</b></div>
+                <div class="bt__tr"><time>2021-02-18</time><span class="bt__side sell">卖出</span><span>600519.SH · 100 股 · 卖出印花税</span><b>2,340.50</b></div>
+                <div class="bt__tr"><time>2022-11-02</time><span class="bt__side">买入</span><span>600519.SH · 100 股 · 资金不足缩量</span><b>1,428.00</b></div>
+                <div class="bt__tr"><time>2023-05-16</time><span class="bt__side sell">卖出</span><span>600519.SH · 100 股 · T+1 后可卖</span><b>1,689.00</b></div>
+              </div>
+              <div class="bt__note"><em>notes</em><span>涨停买不进 1 笔 · 资金不足缩量 1 笔</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">数据、脚本、撮合、因子。<span class="muted">四件事在一个应用里做完。</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>把日线包同步到本机</h3>
+            <p>解析下载页比对版本，版本没变就跳过下载；解压后按证券目录清掉 B 股、转债和板块指数。</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-corner fit" style="--fit-max:440px;--ax:28px;--ay:32px" data-ui-still>
+                <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                  <div class="ui-term__head">
+                    <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="ui-term__title">AlphaX · 数据</span>
+                    <span class="ui-meta">本地</span>
+                    <span class="ui-spacer"></span>
+                    <span class="ui-chip ui-chip--plain ui-term__branch">沪京深日线</span>
+                  </div>
+                  <div class="ui-term__screen">
+                    <div class="ui-term__track">
+                      <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">AlphaX</span><span class="ui-term__sig">›</span><span class="ui-term__typed">更新数据 · 下载最新数据包</span></div>
+                      <div class="ui-term__ln ui-term__meter"><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count">906MB / 906MB</span></div>
+                      <div class="ui-term__ln ui-term__log"><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">比对 _hsjdayinfo.js 版本</span><span class="ui-term__n">未变则跳过</span></div>
+                      <div class="ui-term__ln ui-term__log"><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">解压到 .incoming 后原子替换</span><span class="ui-term__n">12,012 个标的</span></div>
+                      <div class="ui-term__ln ui-term__log"><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">删除 B 股 / 转债 / 板块指数</span><span class="ui-term__n">5,820 个</span></div>
+                      <div class="ui-term__ln ui-term__log"><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">清理 ST / *ST</span><span class="ui-term__n">按上交所名单</span></div>
+                      <div class="ui-term__ln ui-term__gap" aria-hidden="true"></div>
+                      <div class="ui-term__ln ui-term__sum"><span class="ui-term__key">A 股</span><span class="ui-term__val">5,377</span><span class="ui-term__dim">可回测</span></div>
+                      <div class="ui-term__ln ui-term__sum"><span class="ui-term__key">ETF 与基金</span><span class="ui-term__val">1,719</span><span class="ui-term__dim">保留</span></div>
+                      <div class="ui-term__ln ui-term__sum"><span class="ui-term__key">指数</span><span class="ui-term__val">1,225</span><span class="ui-term__dim">保留</span></div>
+                      <div class="ui-term__ln ui-term__sum"><span class="ui-term__key">已删除</span><span class="ui-term__val">5,820</span><span class="ui-term__dim">释放 308MB</span></div>
+                      <div class="ui-term__ln ui-term__sum"><span class="ui-term__key">本地数据</span><span class="ui-term__val">906MB</span><span class="ui-term__dim">12,012 个标的</span></div>
+                      <div class="ui-term__ln ui-term__gap" aria-hidden="true"></div>
+                      <div class="ui-term__ln ui-term__done"><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>同步完成</b><span class="ui-term__dim">16:00 后含当日</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>把 QMT 脚本搬进来</h3>
+            <p>init、handlebar、passorder 是预置全局，from xtquant import xtdata 直接能 import。保存不校验，检查按钮单独报行号。</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-corner fit" style="--fit-max:480px;--ax:24px;--ay:28px" data-ui-still>
+                <div class="ui ui-panel ui-code" data-ui="code">
+                  <div class="ui-code__tabs">
+                    <span class="ui-code__tab is-on"><i class="ui-code__lang">PY</i>双均线.py</span>
+                    <span class="ui-code__tab"><i class="ui-code__lang">PY</i>MACD_金叉.py</span>
+                    <span class="ui-spacer"></span>
+                    <span class="ui-chip ui-chip--plain ui-code__chip">检查通过</span>
+                  </div>
+                  <pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="k">PARAMS</span> = {<span class="c">"fast"</span>: <span class="n">5</span>, <span class="c">"slow"</span>: <span class="n">20</span>}</span>
+<span class="ui-code__ln" data-n="2"><span class="k">def</span> <span class="f">init</span>(C):</span>
+<span class="ui-code__ln" data-n="3">    C.<span class="f">set_universe</span>([<span class="c">"600519.SH"</span>])</span>
+<span class="ui-code__ln" data-n="4">    C.<span class="f">set_commission</span>(<span class="n">0.00025</span>, <span class="n">5.0</span>)</span>
+<span class="ui-code__ln" data-n="5">    C.<span class="f">set_slippage</span>(<span class="n">2</span>, <span class="c">"bp"</span>)</span>
+<span class="ui-code__ln" data-n="6"><span class="k">def</span> <span class="f">handlebar</span>(C):</span>
+<span class="ui-code__ln" data-n="7">    df = C.<span class="f">get_market_data_ex</span>([<span class="c">"close"</span>])</span>
+<span class="ui-code__ln is-mark" data-n="8">    <span class="k">if</span> closes[-<span class="n">1</span>] &gt; ma20:</span>
+<span class="ui-code__ln" data-n="9">        <span class="f">order_target_percent</span>(code, target)</span>
+<span class="ui-code__ln" data-n="10">    <span class="k">else</span>: <span class="f">order_target_percent</span>(code, <span class="n">0</span>)</span>
+<span class="ui-code__ln" data-n="11"></span>
+<span class="ui-code__ln" data-n="12"><span class="c"># 保存后点「检查」只看语法，</span></span>
+<span class="ui-code__ln" data-n="13"><span class="c"># 再点「用这个策略回测」跳过去</span></span></code></pre>
+                  <div class="ui-code__hint"><span class="ui-dot"></span><span data-code-text>信号在收盘产生，次日开盘成交。</span></div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>按 A 股规则撮合</h3>
+            <p>信号在收盘产生，市价单下一根 bar 开盘成交。一字涨停买不进，跌停卖不出，买入按 100 股整手。</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:32px" data-ui-still>
+                <div class="ui ui-panel ui-checks" data-ui="checklist">
+                  <div class="ui-checks__head">
+                    <div class="ui-title">撮合前检查</div>
+                    <span class="ui-spacer"></span>
+                    <div class="ui-meta">8 of 8</div>
+                  </div>
+                  <div class="ui-checks__bar"><i style="--k:1"></i></div>
+                  <ul class="ui-checks__list">
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">T+1：今日买入不可卖</span></li>
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">整手：向下取整到 100 股</span></li>
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">一字涨停：买不进</span></li>
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">跌停：卖不出</span></li>
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">费用：佣金 / 印花税 / 过户费</span></li>
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">资金：不足时自动缩量</span></li>
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">停牌与无报价：拒单</span></li>
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">滑点：按基点计</span></li>
+                  </ul>
+                  <div class="checks__note">被拒的单写进 result.notes，结果区能逐条看到。</div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>把因子做完就记账</h3>
+            <p>IC、分层、换手、相关性一次跑完。因子保存前要过前缀截断和尾部打乱两项前视检查。</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-corner fit" style="--fit-max:380px;--ax:28px;--ay:32px" data-ui-still>
+                <div class="ui ui-panel ui-stat">
+                  <div class="ui-stat__head">
+                    <div class="ui-stat__top">
+                      <span class="ui-stat__label">mom20 · RankIC</span>
+                      <span class="ui-stat__range">沪深300 · 近 3 年</span>
+                    </div>
+                    <div class="ui-stat__line">
+                      <span class="ui-stat__num">0.041</span>
+                      <span class="ui-chip ui-chip--plain ui-stat__delta">前视检查通过</span>
+                    </div>
+                  </div>
+                  <div class="ui-stat__chart">
+                    <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                      <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                      <g class="ui-stat__bars"><rect rx="3" x="0.00" y="61.04" width="21.14" height="58.96"/><rect rx="3" x="29.14" y="55.86" width="21.14" height="64.14"/><rect rx="3" x="58.29" y="64.95" width="21.14" height="55.05"/><rect rx="3" x="87.43" y="51.76" width="21.14" height="68.24"/><rect rx="3" x="116.57" y="58.22" width="21.14" height="61.78"/><rect rx="3" x="145.71" y="47.04" width="21.14" height="72.96"/><rect rx="3" x="174.86" y="54.13" width="21.14" height="65.87"/><rect rx="3" x="204.00" y="44.94" width="21.14" height="75.06"/><rect rx="3" x="233.14" y="52.40" width="21.14" height="67.60"/><rect rx="3" x="262.29" y="41.85" width="21.14" height="78.15"/><rect rx="3" x="291.43" y="49.31" width="21.14" height="70.69"/><rect rx="3" x="320.57" y="38.12" width="21.14" height="81.88"/><rect rx="3" x="349.71" y="45.21" width="21.14" height="74.79"/><rect rx="3" x="378.86" y="34.30" width="21.14" height="85.70"/></g>
+                    </svg>
+                    <div class="ui-stat__axis" aria-hidden="true"><span>2022</span><span>2023</span><span>2024</span></div>
+                  </div>
+                  <ul class="ic-rows">
+                    <li><span>RankIC</span><b>0.041</b><em>近 3 年</em></li>
+                    <li><span>IC 均值</span><b>0.036</b><em>逐日</em></li>
+                    <li><span>ICIR</span><b>0.42</b><em>年化</em></li>
+                    <li><span>换手</span><b>18%</b><em>月度</em></li>
+                    <li><span>分层</span><b>五档</b><em>单调</em></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="flow" style="--h:1; --hm:2" aria-labelledby="flow-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <h2 id="flow-h">三处最容易算错的地方</h2>
+          <p class="t-lead" style="margin-top:var(--s-4)">同一份日线，算法不同结论就不同。左边说今天多数人怎么做，右边是 AlphaX 的撮合与费用设置。</p>
+          <ul class="cmp-legend">
+            <li><b>一套费用</b><span>撮合、报告和模拟盘共用 a_share_fee，不会两处算出两个数。</span></li>
+            <li><b>三档复权</b><span>不复权、前复权、后复权，因子缓存到本地，断网退回不复权。</span></li>
+            <li><b>每次留档</b><span>扫描与因子评估写进 runs.jsonl，样本外重叠默认拒绝。</span></li>
+          </ul>
+        </div>
+        <div class="span-6 start-7">
+          <div class="ui ui-panel fee-card" data-ui role="img" aria-label="AlphaX 的回测参数：费用、复权与滑点">
+            <div class="fee__head"><span class="fee__title">回测参数</span><span class="ui-chip ui-chip--plain">600519.SH</span></div>
+            <div class="fee__rows">
+              <div class="fee__row"><span>佣金</span><b>0.025%</b><em>最低 5 元</em></div>
+              <div class="fee__row"><span>印花税</span><b>0.05%</b><em>仅卖出</em></div>
+              <div class="fee__row"><span>过户费</span><b>0.001%</b><em>双向</em></div>
+              <div class="fee__row"><span>滑点</span><b>2 bp</b><em>按基点</em></div>
+              <div class="fee__row is-on"><span>复权</span><b>前复权</b><em>锚定最后一根 bar</em></div>
+              <div class="fee__row"><span>建仓比例</span><b>95%</b><em>整手 100 股</em></div>
+            </div>
+            <div class="fee__note"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>撮合和报告共用同一套 a_share_fee</div>
+          </div>
+        </div>
+      </div>
+      <div class="cmp" role="table" aria-label="三处常见错误的对比">
+        <div class="cmp__head" role="row">
+          <span role="columnheader" style="grid-column: span 4">问题</span>
+          <span role="columnheader" style="grid-column: span 3">现在怎么做</span>
+          <span role="columnheader" style="grid-column: span 5">用 AlphaX 怎么做</span>
+        </div>
+        <div class="cmp__row" role="row">
+          <div class="cmp__name" role="cell"><h3>复权</h3><p>拿不复权价当复权价，长周期遇到送转就跳空。</p></div>
+          <div class="cmp__now" role="cell">手工乘一个系数，或者干脆不处理。</div>
+          <div class="cmp__ours" role="cell">三档可选，因子缓存到本地，断网退回不复权并在 notes 标注。</div>
+        </div>
+        <div class="cmp__row" role="row">
+          <div class="cmp__name" role="cell"><h3>成本</h3><p>佣金按万分之几估一个，印花税忘了算。</p></div>
+          <div class="cmp__now" role="cell">回测里扣一次，报告里又是另一个数。</div>
+          <div class="cmp__ours" role="cell">佣金万 2.5 最低 5 元，卖出印花税万 5，过户费十万分之一。</div>
+        </div>
+        <div class="cmp__row" role="row">
+          <div class="cmp__name" role="cell"><h3>复现</h3><p>参数试了十几组，哪一组跑过记不清。</p></div>
+          <div class="cmp__now" role="cell">结果散在几个 CSV 里，样本外跑过几次没有记录。</div>
+          <div class="cmp__ours" role="cell">每次扫描写进 runs.jsonl，样本外默认拒绝重叠。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="plan" style="--h:1; --hm:2" aria-labelledby="plan-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <h2 id="plan-h">现在全部免费<span class="muted">，以后按档位收费。</span></h2>
+          <p class="t-lead" style="margin-top:var(--s-4)">看盘、回测、导出、策略和因子现在都能用，不用付款。正式收费前会在应用里和价格页公布，四档已经定好。</p>
+          <a class="link" href="pricing.html" style="margin-top:var(--s-4);display:inline-block">看四档分别多了什么</a>
+          <dl class="plan-facts">
+            <div><dt>现在</dt><dd>全量功能，不用付款</dd></div>
+            <div><dt>收费后</dt><dd>看盘与回测留在免费档</dd></div>
+            <div><dt>计费单位</dt><dd>MCP 点数，单次上限 200</dd></div>
+          </dl>
+        </div>
+        <div class="span-6 start-7">
+          <div class="plan-callout"><span class="plan-callout__k">现在免费</span><p>安装后即可使用全部功能，不需要注册，也没有设备数量限制。收费开始前会在这里与应用内公布。</p></div>
+          <ol class="tiers">
+            <li><span class="tiers__name">Go</span><span class="tiers__now">现在免费</span><p>接上 MCP，助手能跑回测、读日线和板块。</p><span class="tiers__bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></li>
+            <li><span class="tiers__name">GOAT</span><span class="tiers__now">现在免费</span><p>参数扫描、多账户模拟盘、策略分享。</p><span class="tiers__bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></li>
+            <li><span class="tiers__name">Pro</span><span class="tiers__now">现在免费</span><p>因子研究、定时任务、批量导出、板块策略。</p><span class="tiers__bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></li>
+            <li><span class="tiers__name">Max</span><span class="tiers__now">现在免费</span><p>完整 MCP 工具集、优先支持、5 台设备同时登录。</p><span class="tiers__bar" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></li>
+          </ol>
+          <p class="tiers__foot">收费后每档按 MCP 点数计，看盘与回测留在免费档。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="ledger" style="--h:1; --hm:2" data-moment="iris-opens" data-moment-opts='{"from":"base"}' aria-labelledby="ledger-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="ledger-h">研究留痕，结论才有来源</h2>
+        <p>每次回测、扫描、因子评估都写进台账：用了哪些区间、动了哪些文件、有没有碰样本外。</p>
+      </div>
+      <div class="grid ledger-grid">
+        <div class="span-5">
+          <ul class="rows ledger-rows">
+            <li><span class="rows__name">每次都写 runs.jsonl</span><span class="rows__value">唯一事实来源</span><p>区间、参数、耗时和产物目录都在一行里，翻两个月前的扫描不用回忆。</p></li>
+            <li><span class="rows__name">样本外默认拒绝重叠</span><span class="rows__value">要跑得显式确认</span><p>传 allow_holdout=true 才放行，并计入曝光次数。</p></li>
+            <li><span class="rows__name">写文件前先存快照</span><span class="rows__value">可一键回滚</span><p>策略、指标、因子改坏了，从快照目录恢复，不用翻 git。</p></li>
+          </ul>
+          <p class="t-small muted" style="margin-top:var(--s-5)">台账、预算和曝光次数都在 .alphax/research 下，一次扫描花掉多少点，事后查得到。</p>
+        </div>
+        <div class="span-6 start-7 ledger-fig" role="img" aria-label="日线进入因子矩阵，算出 IC 与分层，结果写进台账">
+          <div class="dg" data-diagram>
+            <script type="application/json">{"layout":"hub","alt":"日线进入因子矩阵，算出 IC 与分层，结果写进台账","center":{"label":"台账","icon":"ui:file-text"},"spokes":[{"label":"日线","icon":"ui:database","children":[{"label":"2020 起","icon":"ui:calendar"},{"label":"A 股 ETF","icon":"ui:list"}]},{"label":"因子矩阵","icon":"ui:grid-2x2","children":[{"label":"mom20","icon":"ui:file-text"},{"label":"vol20","icon":"ui:file-text"}]},{"label":"IC 分层","icon":"ui:bar-chart-3","children":[{"label":"RankIC","icon":"ui:trending-up"},{"label":"换手","icon":"ui:repeat"}]}]}</script>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="download" style="--hm:2" aria-labelledby="download-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="download-h">下载 AlphaX</h2>
+          <p>安装包内置 Python 和全部依赖，目标机器不用另装环境。数据在首次启动后于「数据」页下载。</p>
+        </div>
+        <div class="grid dl">
+          <article class="card span-4">
+            <div class="dl__os"><span class="dl__glyph" aria-hidden="true">&#63743;</span><h3>macOS · Apple 芯片</h3></div>
+            <p class="dl__file">AlphaX-macos-arm64.dmg</p>
+            <div class="dl__shot" role="img" aria-label="AlphaX 启动后的状态栏与目录">
+              <div class="shot__bar" aria-hidden="true"><span class="ui-dots"><i></i><i></i><i></i></span><span>AlphaX</span><span class="shot__ok">就绪</span></div>
+              <div class="shot__body" aria-hidden="true"><span class="shot__k">数据目录</span><b>data/vipdoc</b><span class="shot__k">策略</span><b>strategies/qmt</b></div>
+            </div>
+            <ol class="dl__steps"><li><span>打开 dmg，把 AlphaX 拖进「应用程序」。</span></li><li><span>被拦截时右键「打开」，或在系统设置里放行。</span></li></ol>
+            <a class="btn btn--primary" href="https://github.com/huoshicang/AlphaX-downloads/releases/latest/download/AlphaX-macos-arm64.dmg">下载 macOS 版</a>
+          </article>
+          <article class="card span-4">
+            <div class="dl__os"><span class="dl__glyph" aria-hidden="true">&#63743;</span><h3>macOS · Intel</h3></div>
+            <p class="dl__file">AlphaX-macos-x64.dmg</p>
+            <div class="dl__shot" role="img" aria-label="AlphaX 启动后的状态栏与目录">
+              <div class="shot__bar" aria-hidden="true"><span class="ui-dots"><i></i><i></i><i></i></span><span>AlphaX</span><span class="shot__ok">就绪</span></div>
+              <div class="shot__body" aria-hidden="true"><span class="shot__k">本机监听</span><b>127.0.0.1:7000</b><span class="shot__k">托盘</span><b>关闭收进托盘</b></div>
+            </div>
+            <ol class="dl__steps"><li><span>同上，拖进「应用程序」。</span></li><li><span>首次启动后到「数据」页更新日线。</span></li></ol>
+            <a class="btn btn--secondary" href="https://github.com/huoshicang/AlphaX-downloads/releases/latest/download/AlphaX-macos-x64.dmg">下载 Intel 版</a>
+          </article>
+          <article class="card span-4">
+            <div class="dl__os"><span class="dl__glyph dl__glyph--win" aria-hidden="true">⊞</span><h3>Windows · 64 位</h3></div>
+            <p class="dl__file">AlphaX-windows-x64.zip</p>
+            <div class="dl__shot" role="img" aria-label="AlphaX 启动后的状态栏与目录">
+              <div class="shot__bar" aria-hidden="true"><span class="ui-dots"><i></i><i></i><i></i></span><span>AlphaX</span><span class="shot__ok">就绪</span></div>
+              <div class="shot__body" aria-hidden="true"><span class="shot__k">用户数据</span><b>%LOCALAPPDATA%\AlphaX</b><span class="shot__k">启动</span><b>AlphaX.exe</b></div>
+            </div>
+            <ol class="dl__steps"><li><span>解压后保持文件夹完整，双击 AlphaX.exe。</span></li><li><span>被 SmartScreen 拦截时选「更多信息 → 仍要运行」。</span></li></ol>
+            <a class="btn btn--secondary" href="https://github.com/huoshicang/AlphaX-downloads/releases/latest/download/AlphaX-windows-x64.zip">下载 Windows 版</a>
+          </article>
+        </div>
+      </div>
+      <div class="grid dl-notes">
+        <div class="group" style="grid-column:1/-1">
+          <div class="section-head"><h3 class="t-card">装好以后：三种启动方式，一处放数据</h3></div>
+        </div>
+        <div class="span-5 stack-4">
+          <ul class="rows modes">
+            <li><span class="rows__name">--server</span><span class="rows__value">只起服务</span><p>用浏览器打开，适合跑在常开的机器上。</p></li>
+            <li><span class="rows__name">--browser</span><span class="rows__value">直接开浏览器</span><p>跳过独立窗口，端口被占会自动顺延。</p></li>
+            <li><span class="rows__name">--mcp</span><span class="rows__value">stdio 服务</span><p>给 dsh、Claude Code、Cursor、Codex 或 WorkBuddy 拉起。</p></li>
+            <li><span class="rows__name">无参数</span><span class="rows__value">独立窗口</span><p>点关闭只是收进托盘，服务与定时任务继续跑。</p></li>
+          </ul>
+        </div>
+        <div class="span-6 start-7 stack-4">
+          <div class="dl__path" role="img" aria-label="AlphaX 在 macOS 与 Windows 上的数据目录">
+            <div class="shot__bar" aria-hidden="true"><span class="ui-dots"><i></i><i></i><i></i></span><span>AlphaX · 目录</span><span class="shot__ok">本机</span></div>
+            <div class="path__body">
+              <div><span>macOS</span><b>~/Library/Application Support/AlphaX</b></div>
+              <div><span>Windows</span><b>%LOCALAPPDATA%\AlphaX</b></div>
+              <div><span>日线</span><b>data/vipdoc</b></div>
+              <div><span>策略</span><b>strategies/qmt</b></div>
+              <div><span>产物</span><b>out/</b></div>
+            </div>
+            <p class="path__note">更新安装包只换程序本体，不覆盖你的设置、策略和产物。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="research" data-moment="letters-assemble" data-moment-opts='{"spread": 1}' aria-labelledby="research-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <h2 class="mo-la__type" id="research-h">数据不出本机</h2>
+          <p class="mo-la__sub">日线、策略、回测产物和台账都写在你自己的目录里。订阅只校验点数，不上传行情。</p>
+          <p class="local-note">换机器时把项目目录整个拷走，行情、脚本、产物和台账一起跟过去，不用重新下载。</p>
+        </div>
+        <div class="span-6 start-7">
+          <ul class="rows local-rows">
+            <li><span class="rows__name">日线</span><span class="path">data/vipdoc</span><p>通达信 .day 原始文件，32 字节定长记录，指数成交量按手换算成股。</p></li>
+            <li><span class="rows__name">策略</span><span class="path">strategies/qmt</span><p>init 与 handlebar 脚本，界面里改的就是这些 .py。</p></li>
+            <li><span class="rows__name">产物</span><span class="path">out/</span><p>report.html、净值、成交和 CSV，双击就能看。</p></li>
+            <li><span class="rows__name">台账</span><span class="path">.alphax/research</span><p>runs.jsonl、预算和曝光次数，事后查得到。</p></li>
+            <li><span class="rows__name">设置</span><span class="path">.alphax/settings.json</span><p>目录、导出与回测默认值；升级只补新增字段，不会重置你的设置。</p></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" style="--h:1; --hm:2" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">常见问题</h2>
+          <p class="muted">没有答到的，装好以后在应用里点左上角 alphax 读文档，七篇可以跨篇搜索。</p>
+          <div class="faq-side" role="img" aria-label="AlphaX 文档弹窗，跨篇搜索命中三条结果">
+            <div class="ui ui-panel" data-ui>
+              <div class="doc__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="doc__find"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>前视检查</span><span class="ui-meta">3 篇</span></div>
+              <ul class="doc__hits">
+                <li><b>docs/mcp.md</b><span>因子保存前要过前缀截断和尾部打乱</span></li>
+                <li class="is-on"><b>docs/backtest.md</b><span>防未来：脚本读到的数据被当前 bar 截断</span></li>
+                <li><b>docs/usage.md</b><span>研究台账与样本外曝光</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="span-6 start-7">
+          <div class="faq">
+            <div class="faq__item"><h3>现在真的免费吗？</h3><p>是。看盘、回测、策略、指标、因子和导出现在都能用，不用付款。</p></div>
+            <div class="faq__item"><h3>以后怎么收费？</h3><p>按档位收，四档已经定好。价格和生效日期会在应用里和价格页提前公布。</p></div>
+            <div class="faq__item"><h3>免费版会不会少功能？</h3><p>现在全量可用。收费以后免费档保留看盘、回测和导出这些基础功能。</p></div>
+            <div class="faq__item"><h3>行情数据要自己下吗？</h3><p>在「数据」页点下载，解压后约 900MB。每天 16:00 之后才含当日数据。</p></div>
+            <div class="faq__item"><h3>港股美股能回测吗？</h3><p>不能。港股和美股只做实时行情，回测和模拟盘只跑 A 股日线。</p></div>
+            <div class="faq__item"><h3>我的 AI 助手怎么接？</h3><p>MCP stdio。设置页可以装到 dsh、Claude Code、Cursor、Codex 或 WorkBuddy，共 25 个工具。</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" style="--h:1; --hm:2" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">装好，跑第一次回测</h2><p class="t-lead">安装包自带 Python 和依赖，双击就能开。不用注册，不用付款。</p></div>
+        <a class="btn btn--primary" href="#download">下载 AlphaX<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">AlphaX</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>AlphaX</a>
+          <p class="footer__lede">A 股日线回测与研究，跑在自己电脑上。</p>
+        </div>
+        <div class="span-2 footer__col"><h3>产品</h3><ul><li><a href="#product">回测</a></li><li><a href="#features">数据同步</a></li><li><a href="#plan">档位</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>功能</h3><ul><li><a href="#features">QMT 脚本</a></li><li><a href="#features">撮合规则</a></li><li><a href="#ledger">因子与台账</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>研究</h3><ul><li><a href="#ledger">研究留痕</a></li><li><a href="#research">数据留在本机</a></li><li><a href="#faq">常见问题</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>下载</h3><ul><li><a href="#download">macOS</a></li><li><a href="#download">Windows</a></li><li><a href="pricing.html">价格</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 AlphaX</span>
+        <div class="socials"></div>
+        <span class="credits-trademark">Apple 与 Windows 是各自所有者的商标</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="快速操作">
+  <a class="btn btn--primary" href="#download">下载 AlphaX</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
+</body>
+</html>

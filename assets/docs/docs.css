@@ -1,0 +1,186 @@
+/*
+  教程页（tutorial.html）：docs/tutorial.md 渲染出来的长文。
+
+  这一页不是「一屏一节」的落地页，而是一篇要读的文档，所以它不套 layout.css 的
+  hero / section 网格，也不占满一行段落宽度：正文限制在 78ch，表格与代码块可以
+  略宽。所有颜色、间距、字号都取 system.css 的变量，不自造一套数值。
+*/
+
+/* ---------------------------------------------------------------- 页框 */
+/* 顶栏是 fixed 的：正文让出 --nav 的高度，否则第一行会钻到导航底下 */
+.doc {
+  width: min(100% - 2 * var(--gut), 980px);
+  margin-inline: auto;
+  padding-block: calc(var(--nav) + var(--s-7)) var(--s-9);
+}
+
+.doc__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-5);
+  padding-bottom: var(--s-5);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--t-small);
+}
+.doc__back { color: var(--muted); }
+.doc__back:hover { color: var(--ink); }
+.doc__dl { color: var(--ink); font-weight: 500; }
+/* hover 只加下划线，不改色：accent 橙在深底上只有 Lc 41，正文级文字不够读 */
+.doc__dl:hover { text-decoration: underline; text-underline-offset: 0.18em; }
+
+/* ---------------------------------------------------------------- 正文 */
+.doc__body { margin-top: var(--s-7); }
+.doc__body > :first-child { margin-top: 0; }
+
+.doc__body h1 {
+  font: 500 var(--t-h2) / 1.15 var(--font-display);
+  letter-spacing: var(--display-tracking);
+  text-wrap: balance;
+}
+.doc__body h2 {
+  margin-top: var(--s-8);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+  font: 500 var(--t-h3) / 1.25 var(--font-display);
+  letter-spacing: var(--display-tracking);
+  text-wrap: balance;
+}
+.doc__body h3 {
+  margin-top: var(--s-6);
+  font: 500 var(--t-card) / 1.35 var(--font-text);
+}
+/* 「干什么 / 怎么用 / 结果怎么看」：文档里每节固定的三段。它们是小标题而不是正文，
+   所以给一档字重 + 缩进前的短竖线，但字号只比正文大半级，不抢节标题。 */
+.doc__body h4 {
+  margin-top: var(--s-5);
+  font: 500 var(--t-body) / 1.4 var(--font-text);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.doc__body :is(h5, h6) {
+  margin-top: var(--s-4);
+  font: 500 var(--t-body) / 1.4 var(--font-text);
+  color: var(--muted);
+}
+
+/* 段落与列表：正文 16px、行高 1.7，测量宽度 78ch —— 中文长句在更宽的行上会串行 */
+.doc__body :is(p, li) {
+  font-size: var(--t-body);
+  line-height: 1.7;
+  color: var(--ink);
+  max-width: 78ch;
+  text-wrap: pretty;
+}
+.doc__body p { margin-top: var(--s-4); }
+/* system.css 为了给落地页排版把 ul/ol 的符号全局清掉了；文档不是落地页，
+   序号和圆点是「照着点」的一部分，这里恢复出来。
+   注意不能用 display:grid：那会把 li 变成网格项，序号与文字之间留出一大段空隙。 */
+.doc__body :is(ul, ol) {
+  margin-top: var(--s-4);
+  padding-left: 1.5em;
+  list-style: revert;
+}
+.doc__body ul { list-style: disc; }
+.doc__body ol { list-style: decimal; }
+.doc__body li + li { margin-top: var(--s-2); }
+.doc__body li::marker { color: var(--muted); }
+.doc__body li > :is(ul, ol) { margin-top: var(--s-2); }
+.doc__body strong { font-weight: 600; color: var(--ink); }
+
+/* 行内代码：等宽、浅淡底，跟着正文走 */
+.doc__body :not(pre) > code {
+  padding: 0.12em 0.36em;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 0.92em/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* 代码块：整块一个地面，横向可滚，不撑宽页面 */
+.doc__body pre {
+  margin-top: var(--s-5);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  overflow-x: auto;
+}
+.doc__body pre code {
+  font: 400 var(--t-small) / 1.65 var(--font-mono);
+  color: var(--ink);
+  white-space: pre;
+}
+
+/* 表格：站点里的表都是「左title右说明」的窄表，这里允许横向滚动而不是压扁 */
+.doc-table {
+  margin-top: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow-x: auto;
+}
+.doc__body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-small);
+}
+.doc__body :is(th, td) {
+  padding: var(--s-3) var(--s-4);
+  text-align: left;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--line);
+}
+.doc__body tr:last-child :is(th, td) { border-bottom: 0; }
+.doc__body th {
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  background: color-mix(in oklab, var(--ink) 3%, transparent);
+}
+.doc__body td { color: var(--ink); }
+.doc__body td code { white-space: nowrap; }
+
+/* 分隔线：文档里 `---` 用来分开篇章。篇章标题（降级后的 h2）自己已经带一条上边线，
+   所以 `hr` 只在它后面紧跟 h2 时才让位，避免两条线摞在一起。 */
+.doc__body hr {
+  margin-block: var(--s-8) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.doc__body hr + h2 {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.doc__body blockquote {
+  margin-top: var(--s-5);
+  padding-left: var(--s-4);
+  border-left: 2px solid var(--line-strong, var(--line));
+  color: var(--muted);
+}
+.doc__body blockquote p { color: var(--muted); }
+
+/* 文档内的锚点：跳到设置 / 行情那一节时的落点，避开 fixed 导航 */
+.doc__body :is(h1, h2, h3)[id] { scroll-margin-top: calc(var(--nav) + var(--s-5)); }
+
+/* 跨篇链接已转成纯文本，这里不画下划线；页内锚点保持可点、有下划线 */
+.doc__body a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--ink) 32%, transparent);
+  text-underline-offset: 0.18em;
+}
+.doc__body a:hover { text-decoration-color: currentColor; }
+
+/* ---------------------------------------------------------------- 窄屏 */
+@media (max-width: 639px) {
+  .doc { width: min(100% - 2 * var(--gut), 100%); padding-block: calc(var(--nav) + var(--s-6)) var(--s-8); }
+  .doc__body h1 { font-size: clamp(26px, 7vw, 32px); }
+  .doc__body :is(p, li) { font-size: var(--t-body); line-height: 1.65; }
+  /* 手机不横滚也能读：表格按容器宽度压排，单元格断行 */
+  .doc__body :is(th, td) { padding: var(--s-2) var(--s-3); }
+  .doc__body th { white-space: normal; }
+  .doc__body pre { padding: var(--s-3) var(--s-4); }
+}

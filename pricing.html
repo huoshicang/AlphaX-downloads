@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-radius="sharp" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>价格 — AlphaX 现在免费，四档待公布</title>
+<meta name="description" content="AlphaX 现在全部功能免费。收费按下表分四档，价格公布后在这页更新，看盘与回测留在免费档。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="价格 — AlphaX 现在免费，四档待公布">
+<meta property="og:description" content="现在全部功能免费。收费后按四档分，价格公布前不写数字。">
+<meta property="og:image" content="https://alphax.tututu.icu/share.jpg">
+<meta property="og:url" content="https://alphax.tututu.icu/pricing.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#18191b">
+<link rel="canonical" href="https://alphax.tututu.icu/pricing.html">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #18191b; --p-surface: #222427; --p-ink: #eff0f1; --p-muted: #b4b6ba;
+  --p-accent: #ff4a1f; --p-accent-ink: #18191b; --p-action: #ff4a1f; --p-action-ink: #18191b;
+  --p-inv-bg: #eff0f1; --p-inv-surface: #dedfe0; --p-inv-ink: #18191b; --p-inv-muted: #5b5c5e;
+  --p-inv-accent: #18191b; --p-inv-accent-ink: #eff0f1; --p-inv-action: #18191b; --p-inv-action-ink: #eff0f1;
+  --font-display: "Urbanist", system-ui, sans-serif;
+  --font-text: "Urbanist", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
+<style>
+  /* four plan cards: every price slot reads 现在免费, never a number */
+  .plans { margin-top: var(--s-7); }
+  .plans .card { gap: var(--s-3); }
+  .plans .plan__price { font-size: 34px; font-weight: 500; letter-spacing: -0.02em; color: var(--accent); }
+  .plans .plan__price small { font: 400 14px/20px var(--font-text); color: var(--muted); letter-spacing: 0; }
+  .plans .plan__for { min-height: 0; color: var(--muted); }
+  .plans .plan__list { margin-top: var(--s-4); padding-top: var(--s-4); }
+  .plans .plan__list li::before { background: var(--ink); }
+  .plans .badge { background: var(--accent); color: var(--accent-ink); }
+  .plans .card__act { margin-top: auto; padding-top: var(--s-4); }
+  .plans .card__act .btn { width: 100%; }
+  /* 1024 to 1279: two-up, which is the system's own rule for span-4 cards that hold a panel */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    #plans { --h: 2; }
+    .plans .plan__price { font-size: 28px; }
+    .plans .plan__list { font-size: 14px; line-height: 1.5; }
+  }
+  @media (max-width: 767px) {
+    .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+    .plans > .card { grid-column: auto; padding: var(--s-4); }
+    .plans .plan__price { font-size: 22px; }
+    .plans .plan__list { font-size: 14px; line-height: 1.5; }
+    .plans .plan__list li { font-size: 14px; }
+  }
+
+  /* the hero's tier card: four rows, the current one lit */
+  .tiercard { display: grid; gap: 0; align-content: center; padding: var(--s-5); height: 100%; }
+  .tiercard__row { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: var(--s-3); align-items: baseline; padding: var(--s-4) 0; border-top: 1px solid var(--line); }
+  .tiercard__row:first-child { border-top: 0; }
+  .tiercard__row span { font: 500 var(--t-card)/1.3 var(--font-display); }
+  .tiercard__row b { font-weight: 400; color: var(--muted); font-size: var(--t-small); }
+  .tiercard__row i { font-style: normal; font: 500 var(--t-small)/1.4 var(--font-text); color: var(--accent); white-space: nowrap; }
+  .tiercard__row.is-on { background: color-mix(in oklab, var(--accent) 8%, transparent); margin-inline: calc(-1 * var(--s-5)); padding-inline: var(--s-5); box-shadow: inset 2px 0 0 var(--accent); }
+  .tiercard__foot { margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--t-small); }
+
+  /* the comparison matrix */
+  .mtx { margin-top: var(--s-7); }
+  @media (min-width: 1024px) { .mtx__row { min-height: clamp(56px, calc((100svh * 2 - 470px) / 15), 78px); } }
+  @media (max-width: 639px) { .mtx__row[data-opt] { display: none; } }
+  .mtx__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--card-gap); padding-bottom: var(--s-3); position: relative; }
+  .mtx__head h3 { grid-column: span 4; font: 500 var(--t-label)/1.2 var(--font-text); color: var(--muted); }
+  .mtx__head span { font: 500 var(--t-label)/1.2 var(--font-text); color: var(--ink); }
+  .mtx__head span:nth-of-type(1) { grid-column: span 2; }
+  .mtx__head span:nth-of-type(2) { grid-column: span 2; }
+  .mtx__head span:nth-of-type(3) { grid-column: span 2; }
+  .mtx__head span:nth-of-type(4) { grid-column: span 2; }
+  .mtx__group { grid-column: 1 / -1; font: 500 var(--t-label)/1.4 var(--font-text); color: var(--muted); padding-top: var(--s-6); padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
+  .mtx__row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--card-gap); align-items: center; padding-block: var(--s-3); border-bottom: 1px solid var(--line); min-height: 56px; }
+  .mtx__row > span:first-child { grid-column: span 4; font-size: var(--t-small); }
+  .mtx__row > span:not(:first-child) { grid-column: span 2; display: grid; place-items: center; color: var(--ink); }
+  .mtx__row svg { width: 16px; height: 16px; }
+  .mtx__row .dash { color: var(--muted); }
+  .mtx__row .val { font: 500 12px/1.2 var(--font-mono); color: var(--ink); }
+  @media (max-width: 639px) {
+    .mtx__head { display: none; }
+    .mtx__row { min-height: 0; }
+    .mtx__row { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-block: var(--s-3); }
+    .mtx__row > span:first-child { grid-column: 1; font-weight: 500; }
+    .mtx__row > span:not(:first-child) { grid-column: 1; display: flex; justify-content: space-between; place-items: initial; font-size: var(--t-small); }
+    .mtx__row > span:nth-child(2)::before { content: "Go"; color: var(--muted); }
+    .mtx__row > span:nth-child(3)::before { content: "GOAT"; color: var(--muted); }
+    .mtx__row > span:nth-child(4)::before { content: "Pro"; color: var(--muted); }
+    .mtx__row > span:nth-child(5)::before { content: "Max"; color: var(--muted); }
+  }
+  /* a tablet: two screens, and the rows share the second one out so it is not a hole */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #compare { --h: 2; }
+    .mtx { display: flex; flex-direction: column; min-height: calc((100svh * 2) - var(--padt) - var(--padb) - 224px); gap: 0; }
+    .mtx__head { display: none; }
+    .mtx__row { flex: 1 1 0; min-height: 0; padding-block: 0; }
+    .mtx__group { flex: 0 0 auto; padding: var(--s-5) 0 var(--s-2); }
+    .mtx__row > span:first-child { grid-column: span 4; font-weight: 500; }
+    .mtx__row > span:not(:first-child) { grid-column: span 2; display: grid; justify-items: center; }
+    .mtx__row > span:not(:first-child)::before { content: none; }
+  }
+
+  #more .mo-la__type { max-width: 18ch; }
+  #more .mo-la__sub { color: var(--ink); }
+
+  /* ---------------------------------------------------------------- one type scale (matches index) */
+  :root { --t-small: 15px; --t-label: 15px; --t-lead: 18px; }
+  .t-small, .t-small.muted, p.t-small { font-size: var(--t-small); line-height: 1.55; }
+  .card > h3 { font-size: var(--t-card); line-height: 1.3; }
+  .ch__lead .now, .ch__names dd { font-size: var(--t-small); line-height: 1.55; }
+  .ch__names dt { font-size: var(--t-body); }
+  #where .rows p { font-size: var(--t-body); line-height: 1.55; }
+  .hero__proof { font-size: var(--t-small); }
+  .note-card, .note-card__line { font-size: 13px; }
+  .kpis small { font-size: 12px; }
+  .kpis b { font: 500 14px/20px var(--font-mono); }
+  .plan__for, .plan__list { font-size: var(--t-body); }
+  .plan__price { font-size: clamp(24px, 2vw, 32px) !important; }
+  .mtx__row > span:first-child, .mtx__row > span:not(:first-child) { font-size: var(--t-small); }
+  .mtx__row .val { font-size: 13px; }
+  .tiercard__row b { font-size: var(--t-small); }
+  .tiercard__row i { font-size: var(--t-small); }
+  .hero-facts dt, .hero-facts dd { font-size: var(--t-small); }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero split, palette graphite-safety-orange, pairing urbanist, nav nav-centre, close close-word,
+           footer footer-columns, rhythm surface-pairs, buttons tonal, mark arc
+     moments: letters-assemble on #more
+     No price figure anywhere: the product is free today, the four tiers wait for a published price. -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">跳到正文</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>AlphaX</a>
+    <nav class="nav__links" aria-label="主导航">
+      <div class="nav__item"><a class="nav__link" href="index.html">首页</a></div>
+      <div class="nav__item"><a class="nav__link" href="features.html">功能</a></div>
+      <div class="nav__item"><a class="nav__link" href="tutorial.html">教程</a></div>
+      <div class="nav__item"><a class="nav__link" href="pricing.html" aria-current="page">价格</a></div>
+      <div class="nav__item"><a class="nav__link" href="index.html#faq">问题</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="index.html#download">下载 AlphaX</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="菜单"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text grid hero-split">
+        <div class="hero-copy span-6">
+          <p class="hero-notice">现在全部功能免费</p>
+          <h1 id="hero-h">现在免费，四档价格还没公布</h1>
+          <p class="t-lead">看盘、回测、导出、策略和因子现在都能用，不用付款，也不用注册。收费按下表分档，价格公布后在这一页更新。</p>
+          <div class="btn-row"><a class="btn btn--primary" href="index.html#download">下载 AlphaX<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+          <dl class="hero-facts">
+            <div><dt>现在</dt><dd>全量功能</dd></div>
+            <div><dt>收费后</dt><dd>免费档保底</dd></div>
+            <div><dt>计费单位</dt><dd>MCP 点数</dd></div>
+          </dl>
+        </div>
+        <div class="hero-visual frame frame--lit span-6 start-7">
+          <div class="tiercard" role="img" aria-label="四档权益：Go 接 MCP，GOAT 加扫描与模拟盘，Pro 加因子与定时，Max 加完整工具集与多设备">
+            <div class="tiercard__row is-on"><span>Go</span><b>MCP 基础</b><i>现在免费</i></div>
+            <div class="tiercard__row"><span>GOAT</span><b>+ 扫描 · 模拟盘</b><i>现在免费</i></div>
+            <div class="tiercard__row"><span>Pro</span><b>+ 因子 · 定时</b><i>现在免费</i></div>
+            <div class="tiercard__row"><span>Max</span><b>+ 完整工具集</b><i>现在免费</i></div>
+            <p class="tiercard__foot">收费后按 MCP 点数计，看盘与回测留在免费档。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="plans" style="--h:1; --hm:2" aria-labelledby="plans-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="plans-h">四档，现在都是免费</h2>
+        <p>每一档多了什么写在下面。价格一栏在公布前写「现在免费」，不写数字。</p>
+      </div>
+      <div class="grid plans">
+        <article class="card card--plan span-3">
+          <div class="plan__name">Go</div>
+          <div class="plan__price">现在免费</div>
+          <p class="plan__for">接上 MCP，让助手能查数据、跑回测。</p>
+          <ul class="plan__list">
+            <li>实时行情与自选</li>
+            <li>指标与 K 线副图</li>
+            <li>回测与 CSV 导出</li>
+            <li>MCP 基础工具</li>
+          </ul>
+          <div class="card__act"><a class="btn btn--secondary" href="index.html#download">下载 AlphaX</a></div>
+        </article>
+        <article class="card card--plan span-3 is-featured">
+          <div class="plan__name">GOAT <span class="badge">推荐</span></div>
+          <div class="plan__price">现在免费</div>
+          <p class="plan__for">一天跑几组参数，用多账户模拟盘试策略。</p>
+          <ul class="plan__list">
+            <li>Go 的全部</li>
+            <li>参数扫描</li>
+            <li>多账户模拟盘</li>
+            <li>策略分享</li>
+          </ul>
+          <div class="card__act"><a class="btn btn--primary" href="index.html#download">下载 AlphaX</a></div>
+        </article>
+        <article class="card card--plan span-3">
+          <div class="plan__name">Pro</div>
+          <div class="plan__price">现在免费</div>
+          <p class="plan__for">做因子研究，按 cron 定时跑，批量导出。</p>
+          <ul class="plan__list">
+            <li>GOAT 的全部</li>
+            <li>因子研究</li>
+            <li>定时任务</li>
+            <li>批量导出与板块策略</li>
+          </ul>
+          <div class="card__act"><a class="btn btn--secondary" href="index.html#download">下载 AlphaX</a></div>
+        </article>
+        <article class="card card--plan span-3">
+          <div class="plan__name">Max</div>
+          <div class="plan__price">现在免费</div>
+          <p class="plan__for">重度用量，多台设备，优先支持。</p>
+          <ul class="plan__list">
+            <li>Pro 的全部</li>
+            <li>完整 MCP 工具集</li>
+            <li>优先支持</li>
+            <li>5 台设备同时登录</li>
+          </ul>
+          <div class="card__act"><a class="btn btn--secondary" href="index.html#download">下载 AlphaX</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="compare" style="--h:2; --hm:2" aria-labelledby="compare-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="compare-h">四档逐项对比</h2>
+        <p>「有」表示这一档包含，横线表示不含。四档现在都免费，设备数按同时登录的机器算。</p>
+      </div>
+      <div class="grid mtx" role="table" aria-label="四个档位的功能对比">
+        <div class="mtx__head" role="row">
+          <h3 role="columnheader">功能</h3>
+          <span role="columnheader">Go</span><span role="columnheader">GOAT</span><span role="columnheader">Pro</span><span role="columnheader">Max</span>
+        </div>
+        <p class="mtx__group">行情、研究与回测</p>
+          <div class="mtx__row" role="row"><span role="cell">实时行情、自选与板块</span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <div class="mtx__row" role="row" data-opt><span role="cell">黄金持仓与金店报价</span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <div class="mtx__row" role="row" data-opt><span role="cell">指标与自定义指标脚本</span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <div class="mtx__row" role="row"><span role="cell">回测与 QMT 风格脚本</span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <div class="mtx__row" role="row"><span role="cell">数据同步与 CSV 导出</span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p class="mtx__group">MCP、自动化与设备</p>
+          <div class="mtx__row" role="row"><span role="cell">优先支持</span><span role="cell"><span class="dash">—</span></span><span role="cell"><span class="dash">—</span></span><span role="cell"><span class="dash">—</span></span><span role="cell"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+          <div class="mtx__row" role="row"><span role="cell">同时登录的设备</span><span role="cell"><i class="val">两台</i></span><span role="cell"><i class="val">两台</i></span><span role="cell"><i class="val">三台</i></span><span role="cell"><i class="val">五台</i></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="more" data-moment="letters-assemble" data-moment-opts='{"spread": 1}' aria-labelledby="more-h">
+    <div class="wrap">
+      <h2 class="mo-la__type" id="more-h">定之前不收费</h2>
+      <p class="mo-la__sub">四档权益已经写进程序，价格与生效日期还没定。定了会在应用里、这一页和下载页同时公布。</p>
+      <ul class="rows" style="margin-top:var(--s-8)">
+        <li><span class="rows__name">生效前</span><span class="rows__value">不扣款</span><p>没有订阅入口，也不收集支付信息。</p></li>
+        <li><span class="rows__name">生效后</span><span class="rows__value">免费档保底</span><p>看盘、回测和导出继续可用，MCP 点数按档位给。</p></li>
+        <li><span class="rows__name">中途退出</span><span class="rows__value">本机数据不动</span><p>卸载安装包不影响 data/、strategies/ 和 out/。</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="pfaq" aria-labelledby="pfaq-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-4">
+          <h2 id="pfaq-h">关于价格的问题</h2>
+          <p class="muted">其余问题在首页的常见问题里。</p>
+          <a class="link" href="index.html#faq">看首页常见问题</a>
+        </div>
+        <div class="span-6 start-7">
+          <div class="faq">
+            <div class="faq__item"><h3>为什么现在免费？</h3><p>先让功能跑顺。收费前不设门槛，也不限功能。</p></div>
+            <div class="faq__item"><h3>什么时候开始收费？</h3><p>还没定。定了会在应用启动时、这一页和下载页提前说明。</p></div>
+            <div class="faq__item"><h3>点数是按什么算的？</h3><p>按 MCP 工具调用算。回测 5 点、扫描 20 点、因子 10 点，单次调用封顶 200 点。</p></div>
+            <div class="faq__item"><h3>免费档会砍功能吗？</h3><p>看盘、回测、指标和导出保留，MCP 与研究类工具按档位区分。</p></div>
+            <div class="faq__item"><h3>设备数怎么算？</h3><p>按同时登录的机器算。Go 与 GOAT 两台，Pro 三台，Max 五台。</p></div>
+            <div class="faq__item"><h3>年付有优惠吗？</h3><p>还没定。定之前这一页只写现在免费。</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" style="--h:1; --hm:2" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">先装，不用等价格</h2><p class="t-lead">现在装就能用全部功能。收费公布后再决定要不要订阅。</p></div>
+        <a class="btn btn--primary" href="index.html#download">下载 AlphaX<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">AlphaX</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="index.html"><span class="mark" data-mark="arc" aria-hidden="true"></span>AlphaX</a>
+          <p class="footer__lede">A 股日线回测与研究，跑在自己电脑上。</p>
+        </div>
+        <div class="span-2 footer__col"><h3>价格</h3><ul><li><a href="#plans">四档</a></li><li><a href="#compare">逐项对比</a></li><li><a href="#pfaq">价格问题</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>功能</h3><ul><li><a href="features.html#backtest">回测</a></li><li><a href="features.html#data">数据</a></li><li><a href="features.html#research">研究</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>产品</h3><ul><li><a href="index.html#product">产品界面</a></li><li><a href="index.html#plan">现在免费</a></li><li><a href="index.html#ledger">研究留痕</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>下载</h3><ul><li><a href="index.html#download">macOS</a></li><li><a href="index.html#download">Windows</a></li><li><a href="index.html#faq">常见问题</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 AlphaX</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="快速操作">
+  <a class="btn btn--primary" href="index.html#download">下载 AlphaX</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

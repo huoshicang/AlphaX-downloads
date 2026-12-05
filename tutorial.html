@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-radius="sharp" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>客户端教程 — AlphaX 每个模块怎么用</title>
+<meta name="description" content="AlphaX 客户端教程：行情、黄金、自选、资讯、回测、配方、策略、参数扫描、因子、指标、模拟盘、数据、定时、社区、账号、设置，逐个讲清楚怎么用、结果怎么看。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="客户端教程 — AlphaX 每个模块怎么用">
+<meta property="og:description" content="AlphaX 客户端教程：行情、黄金、自选、资讯、回测、配方、策略、参数扫描、因子、指标、模拟盘、数据、定时、社区、账号、设置，逐个讲清楚怎么用、结果怎么看。">
+<meta property="og:image" content="https://alphax.tututu.icu/share.jpg">
+<meta property="og:url" content="https://alphax.tututu.icu/tutorial.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#18191b">
+<link rel="canonical" href="https://alphax.tututu.icu/tutorial.html">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<!-- 文档正文源自 docs/tutorial.md（构建时渲染，v6.3.2） -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<link rel="stylesheet" href="assets/docs/docs.css">
+<style>
+/* 与 index.html / features.html / pricing.html 同一套配色与字体变量：
+   站点的调色板不在 system.css 里，每页各带一份，这一页也要有，否则整页退回浏览器默认的浅色。 */
+:root {
+  --p-bg: #18191b; --p-surface: #222427; --p-ink: #eff0f1; --p-muted: #b4b6ba;
+  --p-accent: #ff4a1f; --p-accent-ink: #18191b; --p-action: #ff4a1f; --p-action-ink: #18191b;
+  --p-inv-bg: #eff0f1; --p-inv-surface: #dedfe0; --p-inv-ink: #18191b; --p-inv-muted: #5b5c5e;
+  --p-inv-accent: #18191b; --p-inv-accent-ink: #eff0f1; --p-inv-action: #18191b; --p-inv-action-ink: #eff0f1;
+  --font-display: "Urbanist", system-ui, sans-serif;
+  --font-text: "Urbanist", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+/* 文档页自己的字号：正文 16、标签 15，与站点其它页一致 */
+:root { --t-small: 15px; --t-label: 15px; }
+</style>
+<script src="assets/backgrounds/backgrounds.js"></script>
+</head>
+<body>
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">跳到正文</a>
+    <a class="nav__logo" href="index.html"><span class="mark" data-mark="arc" aria-hidden="true"></span>AlphaX</a>
+    <nav class="nav__links" aria-label="主导航">
+      <div class="nav__item"><a class="nav__link" href="index.html">首页</a></div>
+      <div class="nav__item"><a class="nav__link" href="features.html">功能</a></div>
+      <div class="nav__item"><a class="nav__link" href="tutorial.html" aria-current="page">教程</a></div>
+      <div class="nav__item"><a class="nav__link" href="pricing.html">价格</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="index.html#download">下载 AlphaX</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="菜单"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap doc">
+    <div class="doc__bar">
+      <a class="doc__back" href="index.html">← 返回首页</a>
+      <a class="doc__dl" href="index.html#download">下载 AlphaX</a>
+    </div>
+    <article class="doc__body">
+<h1 id="客户端教程从行情到设置">客户端教程：从行情到设置</h1>
+
+<p>这份文档按<strong>左侧导航的顺序</strong>，逐个讲清楚每个模块：</p>
+
+<ul>
+<li>它是干什么的</li>
+<li>界面上每个控件怎么用</li>
+<li>跑完 / 查完的结果怎么读</li>
+<li>都给一段能照着点的例子</li>
+</ul>
+
+<p>想先装好软件看 使用手册；
+想学写策略脚本看 策略脚本 API。</p>
+
+<div class="doc-table"><table>
+<thead>
+<tr>
+  <th>项目</th>
+  <th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>适用版本</td>
+  <td>6.3.2</td>
+</tr>
+<tr>
+  <td>阅读方式</td>
+  <td>可以只挑你在用的那一节看，每节独立</td>
+</tr>
+</tbody>
+</table></div>
+
+<hr />
+
+<h3 id="目录">目录</h3>
+
+<p><strong>看盘</strong></p>
+
+<ol>
+<li><a href="#1-行情">行情</a></li>
+<li><a href="#2-黄金">黄金</a></li>
+<li><a href="#3-自选">自选</a></li>
+<li><a href="#4-资讯">资讯</a></li>
+</ol>
+
+<p><strong>研究</strong></p>
+
+<ol start="5">
+<li><a href="#5-回测">回测</a></li>
+<li><a href="#6-配方">配方</a></li>
+<li><a href="#7-策略">策略</a></li>
+<li><a href="#8-参数扫描">参数扫描</a></li>
+<li><a href="#9-因子">因子</a></li>
+<li><a href="#10-指标">指标</a></li>
+</ol>
+
+<p><strong>交易</strong></p>
+
+<ol start="11">
+<li><a href="#11-账户模拟盘">账户（模拟盘）</a></li>
+</ol>
+
+<p><strong>系统</strong></p>
+
+<ol start="12">
+<li><a href="#12-数据">数据</a></li>
+<li><a href="#13-定时">定时</a></li>
+<li><a href="#14-社区">社区</a></li>
+<li><a href="#15-账号">账号</a></li>
+<li><a href="#16-设置">设置</a></li>
+</ol>
+
+<hr />
+
+<h2 id="看盘">看盘</h2>
+
+<h3 id="1-行情">1. 行情</h3>
+
+<h4 id="干什么">干什么</h4>
+
+<p>全市场当天的价格快照榜单。四个子页签：<strong>行情 / K 线 / 分时 / 估值</strong>。</p>
+
+<h4 id="怎么用">怎么用</h4>
+
+<p><strong>一级标签</strong>（顶部）：<code>沪深京</code> <code>指数成分</code> <code>ETF</code> <code>港股</code> <code>美股</code> <code>申万行业</code> <code>申万一级</code> <code>申万二级</code> <code>申万三级</code></p>
+
+<p><strong>二级板块</strong>（标签下方）：选了一级标签后出现。</p>
+
+<div class="doc-table"><table>
+<thead>
+<tr>
+  <th>一级</th>
+  <th>二级选项</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>沪深京</td>
+  <td>沪A / 深A / 京A（默认沪A）</td>
+</tr>
+<tr>
+  <td>指数成分</td>
+  <td>沪深300 / 中证500 / 上证50 / 科创50 / 创业板指 / 科创50 等</td>
+</tr>
+<tr>
+  <td>ETF</td>
+  <td>全部 / 境内 / 债券货币 / 跨境 / 商品</td>
+</tr>
+<tr>
+  <td>港股</td>
+  <td>全部 / 主板 / 创业板 / 衍生其他 / 港股通</td>
+</tr>
+<tr>
+  <td>美股</td>
+  <td>全部 / 纳斯达克 / 纽交所 / 美交所 / 中概股</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>右上角是搜索框 + 指数条（上证 / 深证 / 创业板 / 沪深300 实时点位）。</p>
+
+<p><strong>排序</strong>：点表头。但「最高 / 最低 / 今开 / 昨收 / 振幅」点不动——新浪接口不支持这些字段排序，传了会静默退回代码升序，所以直接禁用。</p>
+
+<p><strong>分页</strong>：底部可切 20 / 40 / 80 条。默认按涨幅降序，是全市场真榜（排序由服务端做，不是只排当前页）。</p>
+
+<p><strong>搜索</strong>（三个技巧）：</p>
+
+<div class="doc-table"><table>
+<thead>
+<tr>
+  <th>输入</th>
+  <th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>300</code></td>
+  <td>列出<strong>全部创业板</strong>（本地名单按代码前缀匹配，可翻页）</td>
+</tr>
+<tr>
+  <td><code>茅台</code> / <code>mt</code></td>
+  <td>走新浪搜索建议，最多 20 条单页</td>
+</tr>
+<tr>
+  <td><code>600519</code></td>
+  <td>精确命中，走建议接口</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>搜索结果直接替换表格；清空输入框或点「返回列表」恢复。</p>
+
+<p><strong>双击一行</strong>：</p>
+
+<ul>
+<li>A 股 → 把这只票设为本次回测标的，跳到回测页</li>
+<li>ETF → 先查本地有没有日线，没有会提示去「数据」页同步</li>
+<li>港股 / 美股 → 只提示「仅提供行情，不支持 K 线和回测」</li>
+</ul>
+
+<p><strong>点星标</strong>（最左列）→ 加入 / 移出自选。港股美股会把东财 <code>secid</code> 一起存下来。</p>
+
+<p><strong>自动刷新</strong>：默认开，间隔读「设置 → 自动刷新」（默认 10 秒）。<strong>闭市自动暂停</strong>。</p>
+
+<h4 id="结果怎么看">结果怎么看</h4>
+
+<div class="doc-table"><table>
+<thead>
+<tr>
+  <th>列</th>
+  <th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>现价 / 涨跌 / 涨幅%</td>
+  <td>涨红跌绿</td>
+</tr>
+<tr>
+  <td>换手%</td>
+  <td>当日换手率</td>
+</tr>
+<tr>
+  <td>总量 / 总额</td>
+  <td>成交量（手）/ 成交额</td>
+</tr>
+<tr>
+  <td>市盈率 / 市净率 / 总市值</td>
+  <td>估值</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>底部状态行会写 <code>本页 涨 N · 跌 M · 平 K</code>，一眼看当前板块强弱。</p>
+
+<p><strong>例子</strong>：看今天哪些创业板股涨停 → 一级选 <code>沪深京</code> → 二级选 <code>深A</code> → 搜索框输 <code>300</code> → 点「涨幅%」表头降序 → 前排的就是涨停股。</p>
+
+<p><strong>K 线 / 分时 / 估值三个子页签</strong>：各自有标的输入框（默认 <code>600519.SH</code>），改完即时重画，没有「画图」按钮。</p>
+
+<hr />
+
+<h3 id="2-黄金">2. 黄金</h3>
+
+<h4 id="干什么-2">干什么</h4>
+
+<p>贵金属 / 原油实时价 + 黄金持仓记账 + 金店比价三张表。</p>
+
+<h4 id="怎么用-2">怎么用</h4>
+
+<p><strong>顶部三张卡</strong>：黄金延期（元/克）、纽约黄金（美元/盎司）、伦敦金（美元/盎司）。</p>
+
+<p><strong>我的黄金持仓</strong>：</p>
+
+<ul>
+<li>填 <code>价格（元/克）</code>（默认自动填黄金延期现价，只填一次）和 <code>克数</code></li>
+<li>点 <code>买入</code> → 按加权平均重算成本</li>
+<li>点 <code>卖出</code> → 克数递减、均价不变；空仓时按钮置灰</li>
+</ul>
+
+<p><strong>品种行情表</strong>：黄金 / 白银 / 原油三组，含今开、最高、最低、昨收、时间。</p>
+
+<p><strong>金店 · 银行金条 · 回收价</strong>（页面下方，默认展开）：三张表并排，来自第三方页面，<strong>缓存 6 小时</strong>。点刷新才重新抓。</p>
+
+<p><strong>提醒</strong>（页面最下方）：金价 / 涨跌幅四类条件。和股票提醒的区别：<strong>不受 A 股交易时段限制</strong>（外盘 24 小时），且没有指标交叉 / 止盈止损。</p>
+
+<h4 id="结果怎么看-2">结果怎么看</h4>
+
+<ul>
+<li>涨跌 = 现价 − 昨收，红涨绿跌</li>
+<li>持仓盈亏固定参考<strong>黄金延期</strong>实时价，不额外发请求</li>
+<li>买卖流水只显示最近 50 条，新的在前</li>
+</ul>
+
+<p><strong>例子</strong>：想比价买金条 → 看「银行投资金条」那张表的单价 → 再看「今日黄金回收价格」→ 两者差价就是买卖损耗。</p>
+
+<hr />
+
+<h3 id="3-自选">3. 自选</h3>
+
+<h4 id="干什么-3">干什么</h4>
+
+<p>自己的股票清单，带实时报价，一键送进回测。</p>
+
+<h4 id="怎么用-3">怎么用</h4>
+
+<p><strong>左栏</strong>：「我的自选」+ 自定义板块。底部三个图标：新建 / 重命名 / 删除板块。
+（选中「我的自选」时重命名和删除置灰——那是系统板块。）</p>
+
+<p><strong>加股票</strong>（三个入口）：</p>
+
+<ol>
+<li>顶部输入框回车，支持一次粘多行</li>
+<li>行情页点星标</li>
+<li><code>批量导入</code> 图标</li>
+</ol>
+
+<p>能认的格式：<code>600519</code>、<code>510300.SH</code>、<code>00700.HK</code>、<code>AAPL.US</code>。</p>
+
+<p><strong>搜索</strong>：只筛当前板块，匹配代码 / 名称 / 备注 / 分组。</p>
+
+<p><strong>改备注</strong>：「我的自选」里双击备注列直接编辑，回车保存。</p>
+
+<p><strong>送进回测</strong>：<code>全部回测</code>（整个板块）或勾选后 <code>回测选中</code>。
+港股 / 美股会被自动排除——本地没有它们的日线。</p>
+
+<p><strong>点股票</strong>：跳到「指标」页看 K 线。</p>
+
+<h4 id="结果怎么看-3">结果怎么看</h4>
+
+<p>表格多一列「市场」：<code>A 股</code> / <code>ETF</code> / <code>港股 · 港元</code> / <code>美股 · 美元</code>。港美按本币显示，不做汇率换算。</p>
+
+<p><strong>例子</strong>：把持仓股都放进来盯盘 → 左栏建一个板块叫「持仓」→ 粘 10 个代码 → 表格里同时看涨跌 → 勾选全部点「回测选中」，直接验证这组票的表现。</p>
+
+<p><strong>自动刷新</strong>：离开本页暂停，回来立刻补一次。正在双击编辑备注时跳过当次，不打断输入。</p>
+
+<hr />
+
+<h3 id="4-资讯">4. 资讯</h3>
+
+<h4 id="干什么-4">干什么</h4>
+
+<p>把公告 / 新闻 / 研报 / 事件标签同步到本地，再按条件检索。</p>
+
+<h4 id="怎么用-4">怎么用</h4>
+
+<p><strong>类型</strong>（复选框）：<code>公告</code>（默认勾）、<code>新闻</code>（默认勾）、<code>研报</code>、<code>事件</code>。
+一个都不勾等于全选。</p>
+
+<blockquote>
+  <p>「事件」不是同步来的——它是 AI 通过 MCP 打标签写进来的，勾它只影响<strong>查询</strong>。</p>
+</blockquote>
+
+<p><strong>查询条件</strong>：<code>代码</code>（可搜索下拉）、<code>开始</code>/<code>结束</code>（默认近 30 天）、<code>关键字</code>、<code>范围</code>（全部 / 个股 / 市场快讯）。</p>
+
+<p><strong>同步</strong>：<code>同步最近 N 天</code>（默认 30，上限 365）+ <code>含市场快讯</code>（默认勾）+ 点 <code>同步资讯</code>。</p>
+
+<p>同步范围默认是<strong>自选 + 模拟盘持仓 + 板块</strong>，自动剔除港美股。</p>
+
+<p><strong>清理</strong>：<code>清理…</code> 按类型 / 代码 / 时间 / 范围 / 关键字批量删。删掉的先进 <code>text/_trash/</code>，可以找回。</p>
+
+<h4 id="结果怎么看-4">结果怎么看</h4>
+
+<p>卡片列表，每页固定 10 条。每张卡片：</p>
+
+<ul>
+<li>标题（有原文链接则新标签页打开）</li>
+<li>标签：类型 + 来源 + 代码 + 时间</li>
+<li>摘要（最多 3 行）</li>
+</ul>
+
+<p>事件类会额外显示 <code>方向</code>（positive 红 / negative 绿）、<code>强度</code>、<code>置信</code>。</p>
+
+<p><strong>例子</strong>：查某只票最近有没有利空 → 代码选 <code>600519.SH</code> → 类型勾「公告」和「新闻」→ 关键字填「减持」→ 点查询。</p>
+
+<p><strong>预算限制</strong>：每次 HTTP 请求扣 1 次，默认每天 400 次。用完了第二天再来，或在配置文件里调大。</p>
+
+<hr />
+
+<h2 id="研究">研究</h2>
+
+<h3 id="5-回测">5. 回测</h3>
+
+<h4 id="干什么-5">干什么</h4>
+
+<p>拿历史行情重演一套规则，看它过去赚不赚钱。</p>
+
+<h4 id="怎么用-5">怎么用</h4>
+
+<p><strong>第一行</strong>：基准（默认 <code>000300.SH</code>）、开始日期、结束日期、策略下拉。</p>
+
+<p>内置策略：<code>双均线</code> <code>通道突破</code> <code>MACD 金叉</code> <code>KDJ 金叉</code> <code>买入持有</code>，外加 <code>可视化配方</code>。</p>
+
+<p><strong>第二行</strong>：初始资金（默认 100 万）、建仓比例（0.95）、佣金（2.5‱）、滑点（2bp）、复权方式、<code>写出结果目录</code>。</p>
+
+<p><strong>策略参数</strong>：选中内置策略或脚本后，按它的 <code>PARAMS</code> 自动生成控件。</p>
+
+<p><strong>标的从哪来</strong>：回测页<strong>没有</strong>标的输入框。内置策略默认 <code>600519.SH</code>；
+从行情页双击 / 自选页「回测」带进来的票会临时覆盖本次标的；脚本策略的标的由脚本自己声明。</p>
+
+<p>点 <code>运行回测</code> → 表单下方出现进度条（阶段 + 百分比）。</p>
+
+<h4 id="结果怎么看-5">结果怎么看</h4>
+
+<p><strong>5 张 KPI 卡</strong>：</p>
+
+<div class="doc-table"><table>
+<thead>
+<tr>
+  <th>卡片</th>
+  <th>好坏判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>总收益</td>
+  <td>&gt;0 红，&lt;0 绿</td>
+</tr>
+<tr>
+  <td>年化收益</td>
+  <td><strong>跨期可比，主要看这个</strong></td>
+</tr>
+<tr>
+  <td>最大回撤</td>
+  <td>越接近 0 越好；-20% 已属较重</td>
+</tr>
+<tr>
+  <td>胜率</td>
+  <td>趋势策略 40% 上下也正常，要配合盈亏比</td>
+</tr>
+<tr>
+  <td>成交</td>
+  <td>0 笔 = 这段时间没信号，参数不适用</td>
+</tr>
+</tbody>
+</table></div>
+
+<p><strong>三张图</strong>：</p>
+
+<ol>
+<li><strong>净值曲线</strong> — 看整体斜率是否稳，长时间横盘说明那段在空仓</li>
+<li><strong>回撤</strong> — 永远 ≤0，看最深那段的<strong>深度和持续时间</strong></li>
+<li><strong>行情与指标</strong> — 买卖点 ▲▼ 已标在 K 线上</li>
+</ol>
+
+<p><strong>成交明细</strong>：FIFO 配对，按卖出日期倒序。有「持有天数」「净盈亏」「收益率」。</p>
+
+<p><strong>策略提示</strong>：非空时要看——里面写的是被拒单 / 缩量 / 跳过的标的，是解释「为什么没按预期成交」的地方。</p>
+
+<p><strong>历史结果</strong>：<code>历史结果</code> 按钮 → 可加载、打开 HTML 报告、删除。
+对比：勾选 2~6 份 → <code>对比</code> → 出归一化净值叠加 + 回撤叠加 + 指标表。</p>
+
+<p><strong>例子</strong>：验证双均线在茅台上的表现 → 策略选 <code>双均线</code> → 参数 fast=5、slow=20 → 区间 2020-01-01 至今 → 运行 → 看年化和最大回撤 → 点 <code>查看 HTML 报告</code> 看月度收益。</p>
+
+<blockquote>
+  <p>同一策略 + 同一标的只保留<strong>最新一份</strong>结果（目录名固定，不带时间戳）。</p>
+</blockquote>
+
+<hr />
+
+<h3 id="6-配方">6. 配方</h3>
+
+<h4 id="干什么-6">干什么</h4>
+
+<p>不写 Python 也能做择时：指标 + 买入条件 + 卖出条件 + 风控。</p>
+
+<h4 id="怎么用-6">怎么用</h4>
+
+<p><strong>新建</strong>：左栏 <code>+</code> → 填文件名 → 选模板 → <code>创建</code>。
+模板有：空白（MA20 上穿）、双均线 5/20、MACD 金叉、KDJ 金叉、RSI 超卖反转、ROC 零轴穿越。</p>
+
+<p><strong>四步配好一份</strong>：</p>
+
+<ol>
+<li><strong>指标</strong> — <code>加指标</code> → 选类型 → 调参数（最多 20 个）</li>
+<li><strong>买入条件</strong> — 选 <code>全部满足</code> 或 <code>任一满足</code> → <code>加条件</code> → 左选价格/指标线，中间选比较，右选指标/价格/<code>常数</code></li>
+<li><strong>卖出条件</strong> — 同上</li>
+<li><strong>风控与仓位</strong> — 止损%（默认 8）、止盈%、持有上限（天）、总仓位%（默认 95）</li>
+</ol>
+
+<p><strong>预览</strong>：<code>预览买卖点</code> → K 线图上标出信号，状态行给出「买入 N 次 / 卖出 M 次」。</p>
+
+<p><strong>去回测</strong>：<code>去回测</code> → 自动切到回测页并选中这份配方。</p>
+
+<p><strong>两种视图</strong>：<code>表单</code>（改参数快）/ <code>画布</code>（拖节点连线，看结构直观）。编的是同一份配方。</p>
+
+<h4 id="结果怎么看-6">结果怎么看</h4>
+
+<ul>
+<li><strong>预览</strong>只确认「规则有没有按你的意思触发」，<strong>不算费用、不出收益</strong></li>
+<li><strong>真实绩效</strong>一律以回测结果为准</li>
+</ul>
+
+<p><strong>例子</strong>：想做「MA5 上穿 MA20 买入，跌破 8% 止损」→ 新建配方 → 加两个 MA 指标（5 和 20）→ 买入组加一条「MA5 上穿 MA20」→ 风控填止损 8 → 预览确认信号位置合理 → 去回测看真实收益。</p>
+
+<hr />
+
+<h3 id="7-策略">7. 策略</h3>
+
+<h4 id="干什么-7">干什么</h4>
+
+<p>写、改、检查策略脚本（Python）。</p>
+
+<h4 id="怎么用-7">怎么用</h4>
+
+<p><strong>新建</strong>：左栏「策略文件」右侧 <code>+</code> → 填文件名（可用中文）→ 选模板 → <code>创建</code>。
+模板：默认框架、双均线、通道突破、板块维护。</p>
+
+<p><strong>编辑</strong>：CodeMirror，Python 高亮，<code>⌘S</code> 保存，输入时自动补全 QMT API。</p>
+
+<p><strong>工具条</strong>：</p>
+
+<div class="doc-table"><table>
+<thead>
+<tr>
+  <th>按钮</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>保存</code></td>
+  <td>直接落盘，<strong>不校验</strong>（写一半也不会丢）</td>
+</tr>
+<tr>
+  <td><code>检查</code></td>
+  <td>静态检查，不执行代码，毫秒级</td>
+</tr>
+<tr>
+  <td><code>历史</code></td>
+  <td>看旧版本 / diff / 恢复</td>
+</tr>
+<tr>
+  <td><code>回测</code></td>
+  <td>带这只脚本跳到回测页</td>
+</tr>
+<tr>
+  <td><code>更多</code></td>
+  <td>另存为 / 重命名 / 移动分组 / 删除</td>
+</tr>
+</tbody>
+</table></div>
+
+<p><strong>检查会检查什么</strong>：语法、空脚本、危险 import/调用、有无 <code>handlebar(C)</code>、参数个数、
+未定义函数名、<code>C.xxx</code> 属性拼写（会给最相近的建议）、<code>PARAMS</code> 是否字面量。</p>
+
+<p><strong>历史</strong>：每次保存前把旧内容留一份。<strong>第一次保存不产生旧版</strong>，所以刚建的脚本点「历史」是空的。</p>
+
+<h4 id="结果怎么看-7">结果怎么看</h4>
+
+<ul>
+<li>检查通过 → 状态行绿色 <code>✓ 名称 · 参数 k=v</code></li>
+<li>检查失败 → 红色 <code>✗ 第 N 行：错误</code>，<code>保存</code> 不拦（仍会存）</li>
+</ul>
+
+<p><strong>例子</strong>：写一个双均线 → <code>+</code> 选「双均线」模板 → 改 <code>PARAMS</code> 里的 fast/slow → <code>检查</code> → <code>保存</code> → <code>回测</code>。</p>
+
+<p>脚本里能调什么，见 策略脚本 API。</p>
+
+<hr />
+
+<h3 id="8-参数扫描">8. 参数扫描</h3>
+
+<h4 id="干什么-8">干什么</h4>
+
+<p>固定标的和区间，遍历参数组合，找出哪组参数最好。</p>
+
+<h4 id="怎么用-8">怎么用</h4>
+
+<p><strong>参数网格</strong>：不是手写 JSON，是一行一个参数的滑块编辑器。</p>
+
+<ul>
+<li><code>加参数</code> 加一行</li>
+<li>每行：参数下拉 + 双向滑块（起始值 / 结束值）+ 步长</li>
+<li><code>载入当前参数</code> 一键把当前策略的全部数字参数摊成网格（脚本有 <code>TUNE</code> 就按 <code>TUNE</code> 展开）</li>
+</ul>
+
+<p><strong>优化目标</strong>（默认夏普）：夏普 / 年化收益 / 总收益 / 最大回撤（越小越好）/ 换手 / Calmar / 胜率。</p>
+
+<p><strong>变体上限</strong>（默认 20，最大 60）：组合数超过上限会自动改用拉丁超立方采样（固定随机种子，结果可复现）。</p>
+
+<p><strong>预演</strong>：只算不跑，告诉你「将扫描 N 个变体」。</p>
+
+<p><strong>样本外护栏</strong>：区间和研究配置的样本外区间重叠时默认拒绝，需要勾 <code>允许样本外</code>。</p>
+
+<h4 id="结果怎么看-8">结果怎么看</h4>
+
+<p><strong>5 张基线卡</strong>：用当前参数跑的那一组，作为对照。</p>
+
+<p><strong>柱状图</strong>：每个变体在目标上的值，越高越好。</p>
+
+<p><strong>表格</strong>：<code>#</code> / <code>参数</code> / <code>状态</code> / <code>夏普</code> / <code>总收益</code> / <code>最大回撤</code> / <code>成交</code> / <code>错误</code>。</p>
+
+<ul>
+<li><code>状态</code> ✓ = 跑通了，✗ 看 <code>错误</code> 列</li>
+<li><code>成交</code> = 0 说明信号太稀，参数不适用</li>
+</ul>
+
+<p><strong>净值叠加</strong>：勾选变体 → <code>加载净值</code> → 归一化到 100 叠加。</p>
+
+<p><strong>读法的关键</strong>：看冠军的收益是不是只来自某一小段行情。只在一段特别亮眼的参数，实盘很难复制。</p>
+
+<p><strong>例子</strong>：扫双均线的 fast/slow → <code>载入当前参数</code> → 把 fast 拖成 3~15，slow 拖成 10~60 → 目标选「夏普」→ <code>预演</code> 看变体数 → <code>开始扫描</code> → 看柱状图有没有明显领先的 → 勾前 5 名加载净值，看收益来源是否分散。</p>
+
+<hr />
+
+<h3 id="9-因子">9. 因子</h3>
+
+<h4 id="干什么-9">干什么</h4>
+
+<p>三个子页签：<strong>因子研究</strong>（评估信号质量）/ <strong>预测</strong>（真正输出名单）/ <strong>编辑因子</strong>（写脚本）。</p>
+
+<h4 id="怎么用-9">怎么用</h4>
+
+<p><strong>因子研究</strong>：</p>
+
+<ul>
+<li><code>单因子</code> 下拉（<strong>默认空着</strong>——因子是你自己挑的）</li>
+<li><code>多因子对比</code> 可多选</li>
+<li>股票池（默认沪深300）、区间、<code>分组</code>（默认 5）、<code>最小样本</code>（默认 30）</li>
+<li>Horizons：默认已有 1 / 5 / 10 / 20 四个周期</li>
+</ul>
+
+<p>点 <code>评估单因子</code>。</p>
+
+<p><strong>预测</strong>：</p>
+
+<ul>
+<li>因子多选（建议 ≥2）</li>
+<li>股票池、区间、预测周期（默认 20 日）、Top N（默认 20）、训练窗口（默认 252 日）</li>
+</ul>
+
+<p>点 <code>开始预测</code>。</p>
+
+<p><strong>编辑因子</strong>：<code>代码</code> 模式写 Python，<code>表达式</code> 模式写一条公式（如 <code>C / REF(C,20) - 1</code>）。
+脚本约定：<code>FACTOR</code> 元数据 + <code>def calc(bars, **params)</code>。</p>
+
+<h4 id="结果怎么看-9">结果怎么看</h4>
+
+<p><strong>因子研究</strong>的质量门槛：</p>
+
+<blockquote>
+  <p>任一 horizon 的 <strong>|RankIC| ≥ 0.02 且 |t| ≥ 2</strong> → 通过</p>
+</blockquote>
+
+<p>会标「质量：通过」（绿）或「质量：未通过」（红），未通过会列出具体哪条没达标。</p>
+
+<p>四类图：</p>
+
+<div class="doc-table"><table>
+<thead>
+<tr>
+  <th>图</th>
+  <th>怎么看</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>IC / RankIC</td>
+  <td>要稳定在 0 的同侧</td>
+</tr>
+<tr>
+  <td>累计 RankIC</td>
+  <td>应该是斜线</td>
+</tr>
+<tr>
+  <td>IC 衰减</td>
+  <td>决定你该多久调仓</td>
+</tr>
+<tr>
+  <td>分层净值</td>
+  <td>Q1→Q5 逐级抬高的才可靠；忽高忽低说明信号只集中在某一档</td>
+</tr>
+</tbody>
+</table></div>
+
+<p><strong>预测</strong>的 4 张卡：</p>
+
+<div class="doc-table"><table>
+<thead>
+<tr>
+  <th>卡片</th>
+  <th>门槛</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>RankIC</td>
+  <td>≥ 0.03 且 |t| ≥ 2</td>
+</tr>
+<tr>
+  <td>Top-N 超额</td>
+  <td>为正</td>
+</tr>
+<tr>
+  <td>命中率</td>
+  <td>&gt; 50%</td>
+</tr>
+<tr>
+  <td>换手</td>
+  <td>越低成本越小</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>结论一行会直接告诉你能不能用：</p>
+
+<ul>
+<li>绿 = 有可用的排序能力</li>
+<li>黄 = 信号偏弱，只能当参考</li>
+<li>红 = 没有可验证的预测力</li>
+</ul>
+
+<p><strong>最新一期名单</strong>那行的说明是关键：</p>
+
+<ul>
+<li><code>这期收益还要 N 个交易日才结算，是真正的预测</code> → 可用</li>
+<li><code>这期收益已在 X 结算，属于回看</code> → <strong>不能当明天的名单</strong></li>
+</ul>
+
+<blockquote>
+  <p>预测只回答「哪只比哪只更强」，<strong>不预测点位</strong>。</p>
+</blockquote>
+
+<p><strong>例子</strong>：验证动量因子 → 因子研究里选动量因子 → 看 h5 的 RankIC 是否 ≥0.02 且 t≥2 → 通过建模 → 切「预测」页，选这个因子 + 另一个低相关因子 → 开始预测 → 看结论颜色 → 看最新名单那行是真预测还是回看。</p>
+
+<hr />
+
+<h3 id="10-指标">10. 指标</h3>
+
+<h4 id="干什么-10">干什么</h4>
+
+<p>两个子页签：<strong>K 线 + 指标</strong>（看图）/ <strong>编辑指标</strong>（写脚本）。</p>
+
+<h4 id="怎么用-10">怎么用</h4>
+
+<p><strong>参数栏</strong>：标的代码（默认 <code>600519.SH</code>）、开始 / 结束日期、指标下拉（可搜索，默认 MACD）、<code>画图</code>。</p>
+
+<p>支持 30 个内置指标（MACD / KDJ / RSI / BOLL / ATR / ROC / 知行趋势 / MA / EMA / DMI / TRIX / CCI / WR / BIAS / MTM / VOL / OBV / VR / MFI / SAR / DMA / 唐奇安 / PSY / CR / ARBR / HV / 肯特纳 / A/D / EMV / VWAP）。</p>
+
+<p>每个参数一对「滑块 + 数字框」，互相联动。<strong>改完要点 <code>画图</code></strong>。</p>
+
+<p><strong>画线工具</strong>：趋势线 / 射线 / 水平线 / 竖线 / 矩形 / 黄金分割 / 文字。按标的存盘，数据更新后不漂移。</p>
+
+<h4 id="结果怎么看-10">结果怎么看</h4>
+
+<ul>
+<li>主图叠加型（BOLL / MA / SAR 等）画在 K 线上</li>
+<li>副图型画在下方的独立面板</li>
+<li>有界指标（KDJ / RSI / WR / MFI）带参考线：KDJ 80/20、RSI 70/30、WR 80/20...</li>
+</ul>
+
+<p>图下方两张卡：<code>当前值</code>（线 / 上一根 / 最新 / 变化）和 <code>指标清单</code>。</p>
+
+<p><strong>一个可信度细节</strong>：指标从<strong>上市第一天</strong>算起，算完再切到展示区间。
+否则 KDJ / EMA 这类递推指标的起手值会和行情软件对不上。</p>
+
+<p><strong>例子</strong>：看茅台当前的 KDJ 是否超买 → 标的填 <code>600519.SH</code> → 指标选 KDJ → 画图 → 看图下的「当前值」，J 值 &gt; 100 就是超买区。</p>
+
+<hr />
+
+<h2 id="交易">交易</h2>
+
+<h3 id="11-账户模拟盘">11. 账户（模拟盘）</h3>
+
+<h4 id="干什么-11">干什么</h4>
+
+<p>用模拟资金按真实规则交易，检验策略能不能跑通。</p>
+
+<h4 id="怎么用-11">怎么用</h4>
+
+<p><strong>账户管理</strong>：下拉切换 / <code>新建</code> / <code>重命名</code> / <code>归档</code>。
+免费档只能有 1 个账户。归档不删除，移到 <code>paper/archive/</code>。</p>
+
+<p><strong>手动下单</strong>：</p>
+
+<ul>
+<li><code>代码</code> 下拉（可输入代码或名称筛选）</li>
+<li>方向：买入 / 卖出</li>
+<li><code>数量（股）</code>（默认 100，步长 100）</li>
+<li>价格类型：<code>最新价</code>（立即成交）/ <code>限价</code>（不能成交就挂单）</li>
+<li>提交按钮随方向变色（买红卖绿）</li>
+</ul>
+
+<p><strong>交易参数</strong>（<code>修改交易参数</code>）：初始资金、佣金率、最低佣金、印花税、过户费、成交模型、滑点。</p>
+
+<p><strong>风控参数</strong>（<code>风控参数</code>）：单票上限 20%、总仓位 95%、单笔 10 万、单日成交额 30 万、当日亏损熔断 3%、回撤熔断 20%、黑白名单等。</p>
+
+<p><strong>一键清仓</strong>：把所有可卖持仓按最新价卖出。先弹确认框列明细。</p>
+
+<p><strong>全部撤单</strong>：撤销所有挂单，立即释放冻结资金。</p>
+
+<p><strong>申请未成年退款</strong>：<strong>其实是重置账户</strong>——当前持仓 / 成交 / 净值整体归档并生成报告，不物理删除。</p>
+
+<h4 id="结果怎么看-11">结果怎么看</h4>
+
+<p><strong>6 张统计卡</strong>：总资产、可用资金、持仓市值、浮动盈亏、今日涨跌、累计收益。</p>
+
+<p><strong>持仓表</strong>：可卖 = 今日可卖（T+1）；冻结 = 挂单卖出占用。</p>
+
+<p><strong>净值与收益</strong>两个页签：</p>
+
+<ul>
+<li><code>净值</code> — 折线 + 相对初始资金的收益率</li>
+<li><code>收益</code> — 月历热力图，看哪几天赚了</li>
+</ul>
+
+<p><strong>账户对比</strong>：多账户净值曲线 + 表格。</p>
+
+<p><strong>例子</strong>：验证一个买入信号 → 手动买 100 股 → 看持仓表和净值变化 → 第二天（T+1）看能不能卖 → 用「定时」页配一个每天收盘跑模拟盘策略的任务，跑一两周看净值曲线。</p>
+
+<hr />
+
+<h2 id="系统">系统</h2>
+
+<h3 id="12-数据">12. 数据</h3>
+
+<h4 id="干什么-12">干什么</h4>
+
+<p>本地行情数据的总控：看状态、下载、导出、清理、体检。</p>
+
+<h4 id="怎么用-12">怎么用</h4>
+
+<p><strong>四张状态卡</strong>：远端最新版本、本地已同步版本、本地数据（标的数 / 体积 / 覆盖区间）、CSV 产物。</p>
+
+<p><strong><code>更新数据</code> 主按钮</strong> = 下载最新数据包。下拉菜单还有：</p>
+
+<div class="doc-table"><table>
+<thead>
+<tr>
+  <th>菜单项</th>
+  <th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>下载最新数据包</td>
+  <td>比对版本，有更新才下</td>
+</tr>
+<tr>
+  <td>下载并转 CSV（一键）</td>
+  <td>下载完直接导出</td>
+</tr>
+<tr>
+  <td>仅转为 CSV</td>
+  <td>用设置页的导出参数</td>
+</tr>
+<tr>
+  <td>检查是否有新版本</td>
+  <td>只查不下载</td>
+</tr>
+<tr>
+  <td>强制重新下载</td>
+  <td>忽略版本比对</td>
+</tr>
+<tr>
+  <td>清理 ST / *ST 数据</td>
+  <td>名单来自上交所风险警示板</td>
+</tr>
+<tr>
+  <td>删除无用数据</td>
+  <td>保留 A 股 / ETF / 指数，删 B 股 / 转债等</td>
+</tr>
+<tr>
+  <td>打开数据目录 / CSV 目录</td>
+  <td>—</td>
+</tr>
+</tbody>
+</table></div>
+
+<p><strong>复权因子</strong>：填代码 → <code>更新复权因子</code>。回测选前复权 / 后复权时会按需拉，这里可以提前缓存。</p>
+
+<p><strong>数据体检</strong>：扫描本地 <code>.day</code>，查缺失交易日 / 零成交 / 重复日期 / 过期 / 大跳空。可导出 JSON。</p>
+
+<h4 id="结果怎么看-12">结果怎么看</h4>
+
+<p><strong>体检的 5 张卡</strong>：标的数、正常（副「警告 N」）、错误、缺失交易日、过期标的。</p>
+
+<p><strong>表格</strong>：代码 / 根数 / 首日 / 末日 / 缺失 / 零成交 / 重复 / 最大跳空 / 问题。
+只显示问题最多的 100 个。</p>
+
+<p><strong>例子</strong>：新装机器 → 点 <code>更新数据</code> → 等约 550MB 下完 → 看「本地数据」卡确认标的数正常（约 9,000+）→ 跑一次「数据体检」看有没有缺口。</p>
+
+<hr />
+
+<h3 id="13-定时">13. 定时</h3>
+
+<h4 id="干什么-13">干什么</h4>
+
+<p>让任务到点自己跑：更新数据、跑回测、跑模拟盘策略。</p>
+
+<h4 id="怎么用-13">怎么用</h4>
+
+<p><strong>新建任务</strong>：<code>新建任务</code> → 填：</p>
+
+<div class="doc-table"><table>
+<thead>
+<tr>
+  <th>字段</th>
+  <th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>任务名称</code></td>
+  <td>如「收盘后更新数据」</td>
+</tr>
+<tr>
+  <td><code>分组</code></td>
+  <td>留空 = 未分组，同名自动合并</td>
+</tr>
+<tr>
+  <td><code>任务类型</code></td>
+  <td>更新行情数据 / 更新并转 CSV / 转 CSV / 清理 ST / 跑回测 / 模拟盘策略</td>
+</tr>
+<tr>
+  <td><code>执行时间</code></td>
+  <td>三选一：按时间 / 在任务之后 / cron 表达式</td>
+</tr>
+<tr>
+  <td><code>仅在交易日运行</code></td>
+  <td>新建默认开</td>
+</tr>
+<tr>
+  <td><code>补跑窗口（分钟）</code></td>
+  <td>默认 1440。休眠醒来后多久内还补跑</td>
+</tr>
+</tbody>
+</table></div>
+
+<p><strong>cron 格式</strong>：<strong>7 段</strong>（秒 分 时 日 月 周 年），也认 5 段。</p>
+
+<pre><code>0 0 14 * * * *        每天 14:00
+0 30 9 * * 1-5 *      每个工作日 09:30
+0 */30 * * * * *      每 30 分钟
+0 0 9 1 * * 2026      2026 年每月 1 日 09:00
+</code></pre>
+
+<p>懒得写就点预设按钮：每天 14:00 / 每个工作日 09:30 / 16:10 / 每小时整点 / 每周一 09:30 / 每月 1 日 09:00。</p>
+
+<p><strong>任务依赖</strong>：第一个执行时间选「在任务之后」+ 前置任务 → 整条任务挂在另一个后面。
+所以「先下载数据，再跑回测」可以串起来。</p>
+
+<h4 id="结果怎么看-13">结果怎么看</h4>
+
+<p><strong>执行流水</strong>（页面下方）：取最近 120 行，落盘在 <code>logs/schedule.log</code>。</p>
+
+<p>每张任务卡显示：cron 的人话版 + 上次完成 / 跳过 / 失败的状态。</p>
+
+<p><strong>例子</strong>：每个交易日收盘后自动更新数据 → 新建任务 → 类型「更新行情数据」→ 时间选「每个工作日 16:10」→ 仅在交易日打开 → 保存。</p>
+
+<hr />
+
+<h3 id="14-社区">14. 社区</h3>
+
+<h4 id="干什么-14">干什么</h4>
+
+<p>提交使用反馈，看处理进度。</p>
+
+<h4 id="怎么用-14">怎么用</h4>
+
+<p><strong>提交</strong>：<code>类型</code>（Bug / 建议 / 其他）→ 标题（可留空，自动取正文首行）→ 描述 → <code>提交反馈</code>。</p>
+
+<p>需要先登录（左侧「系统 → 账号」）。</p>
+
+<p><strong>附带诊断信息</strong>（默认勾选）：版本、操作系统、Python 版本、界面偏好、脱敏后的目录、最近 200 行日志。</p>
+
+<p><strong>不会附带</strong>：微信 secret / openid、令牌、你的完整主目录路径。</p>
+
+<h4 id="结果怎么看-14">结果怎么看</h4>
+
+<p>「我的反馈」列表：<code>#id</code>、类型、标题、状态（待处理 / 已回复 / 已关闭）、时间。</p>
+
+<p>点 <code>查看</code> → 看对话记录 → 可以追加回复。</p>
+
+<p><strong>例子</strong>：行情页某个功能报错 → 去社区提交 Bug → 保持「附带诊断信息」勾选 → 提交后拿到 <code>#id</code> → 过几天回来查看有没有回复。</p>
+
+<hr />
+
+<h3 id="15-账号">15. 账号</h3>
+
+<h4 id="干什么-15">干什么</h4>
+
+<p>登录、看订阅档位和研究点数。</p>
+
+<h4 id="怎么用-15">怎么用</h4>
+
+<p><strong>登录</strong>：填邮箱 → <code>获取验证码</code> → 填验证码 → <code>登录</code>。
+未登录时按 free 档开放基础功能。</p>
+
+<p><strong>档位与点数</strong>：</p>
+
+<div class="doc-table"><table>
+<thead>
+<tr>
+  <th>档位</th>
+  <th>价格</th>
+  <th>点数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Go</td>
+  <td>¥1</td>
+  <td>200</td>
+</tr>
+<tr>
+  <td>GOAT</td>
+  <td>¥9</td>
+  <td>1,000</td>
+</tr>
+<tr>
+  <td>Pro</td>
+  <td>¥29</td>
+  <td>3,000</td>
+</tr>
+<tr>
+  <td>Max</td>
+  <td>¥99</td>
+  <td>10,000</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>开通即发放，点数永久有效、用完为止，不做加油包。</p>
+
+<p><strong>点数怎么消耗</strong>：回测 5 点、参数扫描 20 点起、因子 10 点，其余工具 1 点。单次上限 200 点。</p>
+
+<p><strong>兑换码</strong>：底部输入框 → <code>兑换</code>。</p>
+
+<p><strong>服务器状态</strong>：绿点 = 已连接（显示延迟），琥珀 = 未配置，红 = 连接失败。点 <code>重新检测</code> 重试。</p>
+
+<h4 id="结果怎么看-15">结果怎么看</h4>
+
+<p>已登录后显示：邮箱、档位、设备 ID（前 12 位）、点数（已用 / 总额，剩余多少）。配额 &gt; 0 时带进度条。</p>
+
+<p><strong>例子</strong>：点数不够跑参数扫描 → 看剩余点数 → 输入兑换码 → 兑换成功后点数立刻刷新（每 5 秒自动同步一次）。</p>
+
+<hr />
+
+<h3 id="16-设置">16. 设置</h3>
+
+<h4 id="干什么-16">干什么</h4>
+
+<p>全局开关。<strong>没有「保存」按钮</strong>——改完自动保存（0.5 秒防抖）。</p>
+
+<h4 id="怎么用-16">怎么用</h4>
+
+<p>左侧「本页目录」可点击跳转。10 个分区：</p>
+
+<p><strong>目录</strong></p>
+
+<ul>
+<li>项目根目录（只读）、行情数据目录、下载缓存、回测产物目录、策略目录、日志目录</li>
+<li>每项后有 <code>可写</code> / <code>不可写</code> 标记</li>
+<li>CSV 输出跟随回测产物目录</li>
+</ul>
+
+<p><strong>界面</strong></p>
+
+<ul>
+<li><code>主题</code>：深色 / 浅色 / 纸质感 / 纸质感·深色 / 蓝灰 / 蓝灰·深色 —— <strong>切换即时生效，会刷新整页</strong></li>
+<li><code>日 K 线根数</code>：默认 120（范围 60~600），只决定打开时看到多长</li>
+<li><code>监听地址</code>：默认 <code>127.0.0.1</code>。改成 <code>0.0.0.0</code> 后同网络内的机器都能打开</li>
+<li><code>端口</code>：默认 7000，被占用会自动顺延</li>
+</ul>
+
+<p><strong>自动刷新</strong></p>
+
+<ul>
+<li><code>刷新间隔（秒）</code>：默认 10，0 = 关闭</li>
+<li>行情 / 分时 / 自选 / 模拟盘共用这个值，<strong>只在开市时段自动刷</strong></li>
+</ul>
+
+<p><strong>运行与休眠</strong></p>
+
+<ul>
+<li><code>软件运行时阻止系统休眠</code>：默认开</li>
+</ul>
+
+<p><strong>软件更新</strong></p>
+
+<ul>
+<li><code>启动时检查新版本</code>：只查版本号，不自动下载</li>
+<li><code>检查更新</code> / <code>升级并重启</code> / <code>跳过此版本</code></li>
+</ul>
+
+<p><strong>MCP 研究服务</strong></p>
+
+<ul>
+<li>显示 SDK、服务端、点数用量、dsh 接入状态</li>
+<li><code>安装 MCP</code> / <code>卸载 MCP</code></li>
+</ul>
+
+<p><strong>数据清理</strong></p>
+
+<ul>
+<li><code>自动删除 ST / *ST 标的</code>：默认开</li>
+<li><code>自动删除无用数据</code>：默认关</li>
+</ul>
+
+<p><strong>导出默认参数</strong></p>
+
+<ul>
+<li>代码过滤、上限（0 = 不限）、日期、gzip、紧凑格式、跳过已存在</li>
+</ul>
+
+<p><strong>回测默认参数</strong></p>
+
+<ul>
+<li>基准（<code>000300.SH</code>）、区间（留空 = 2020-01-01 至今）、初始资金、佣金、滑点、建仓比例、复权</li>
+</ul>
+
+<p><strong>通知</strong></p>
+
+<ul>
+<li>总开关（默认关）+ 渠道（微信 / Bark）</li>
+<li>通用：成功也通知、失败通知、允许脚本内 notify、去重窗口（60 秒）</li>
+<li>微信：模板（别名 → 模板 ID → 变量名）、appID/appsecret</li>
+<li>Bark：设备 key、分组、级别、图标等</li>
+</ul>
+
+<p><strong>运行日志</strong></p>
+
+<ul>
+<li>最近 500 行 + <code>刷新</code> / <code>从文件重读</code> / <code>打开日志</code> / <code>清空</code></li>
+</ul>
+
+<h4 id="结果怎么看-16">结果怎么看</h4>
+
+<p>底部状态行：<code>改动会自动保存，无需点按钮</code> → 保存后变 <code>已自动保存 &lt;时间&gt;</code>。</p>
+
+<p>左下角一个 <code>恢复默认</code> 按钮。</p>
+
+<p><strong>例子</strong>：觉得刷新太频繁 → 设置 → 自动刷新 → 改成 30 秒 → 直接关掉页面，已经生效了。</p>
+
+<hr />
+
+<h3 id="相关文档">相关文档</h3>
+
+<ul>
+<li>使用手册：安装、启动、排错</li>
+<li>策略脚本 API：脚本里能调什么</li>
+<li>回测与策略：撮合口径、完整 API、产出文件</li>
+<li>表达式公式：一条公式写因子 / 指标</li>
+<li>MCP 研究服务：把这些能力接给 AI 助手</li>
+<li>通知（微信 / Bark）：渠道配置与排错</li>
+</ul>
+
+    </article>
+  </div>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">装好，照着教程跑一遍</h2><p class="t-lead">安装包自带 Python 和依赖，双击就能开。不用注册，不用付款。</p></div>
+        <a class="btn btn--primary" href="index.html#download">下载 AlphaX<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">AlphaX</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="index.html"><span class="mark" data-mark="arc" aria-hidden="true"></span>AlphaX</a>
+          <p class="footer__lede">A 股日线回测与研究，跑在自己电脑上。</p>
+        </div>
+        <div class="span-2 footer__col"><h3>教程</h3><ul><li><a href="#1-行情">行情</a></li><li><a href="#5-回测">回测</a></li><li><a href="#16-设置">设置</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>产品</h3><ul><li><a href="index.html#product">产品界面</a></li><li><a href="features.html">功能</a></li><li><a href="index.html#plan">现在免费</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>研究</h3><ul><li><a href="index.html#ledger">研究留痕</a></li><li><a href="index.html#research">数据留在本机</a></li><li><a href="index.html#faq">常见问题</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>下载</h3><ul><li><a href="index.html#download">macOS</a></li><li><a href="index.html#download">Windows</a></li><li><a href="pricing.html">价格</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 AlphaX</span>
+        <div class="socials"></div>
+        <span class="credits-trademark">Apple 与 Windows 是各自所有者的商标</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="快速操作">
+  <a class="btn btn--primary" href="index.html#download">下载 AlphaX</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+</body>
+</html>
