@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AlphaX：A 股日线回测软件，跑在自己电脑上</title>
+<meta name="description" content="解析通达信日线包，用 BackTrader 按 A 股规则回测，支持 QMT 风格脚本、因子研究和 25 个 MCP 工具。本地运行，现在免费。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AlphaX：A 股日线回测软件，跑在自己电脑上">
+<meta property="og:description" content="本地解析通达信日线包，按 A 股规则撮合，支持 QMT 风格脚本与 25 个 MCP 工具。现在免费。">
+<meta property="og:image" content="https://alphax.tututu.icu/share.jpg">
+<meta property="og:url" content="https://alphax.tututu.icu/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://alphax.tututu.icu/">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+/* 在样式表之前定主题，避免深色用户看到一帧白闪 */
+(() => {
+  try {
+    const saved = localStorage.getItem('alphax-theme');
+    if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+  } catch (e) { /* 隐私模式下 localStorage 不可用，跟随系统即可 */ }
+})();
+</script>
+</head>
+<body>
+
+<a class="skip-link" href="#top">跳到正文</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <span class="mark" style="--mark:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z%22/%3E%3C/svg%3E')" aria-hidden="true"></span>
+      AlphaX
+    </a>
+    <nav class="links" id="links" aria-label="主导航">
+      <a href="#product">产品</a>
+      <a href="#features">功能</a>
+      <a href="tutorial.html">教程</a>
+      <a href="#ledger">研究</a>
+      <a href="pricing.html">价格</a>
+    </nav>
+    <div class="acts">
+      <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 1.4v1.4M8 13.2v1.4M1.4 8h1.4M13.2 8h1.4M3.3 3.3l1 1M11.7 11.7l1 1M12.7 3.3l-1 1M4.3 11.7l-1 1"/></svg>
+      </button>
+      <a class="btn small" href="#download">下载 AlphaX</a>
+      <button class="icon-btn menu" id="menu" type="button" aria-expanded="false" aria-controls="links" aria-label="打开菜单">
+        <svg class="i-open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5h12M2 11.5h12"/></svg>
+        <svg class="i-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 首屏：一句判断 + 一张真实结果窗口 -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero__grid">
+        <div>
+          <p class="eyebrow">本地运行 · 现在免费</p>
+          <h1 id="hero-h">A 股日线回测，<br><span>跑在自己电脑上。</span></h1>
+          <p class="lede">本地解析通达信沪深京日线包，12,012 个标的，解压后约 900MB。BackTrader 按 A 股规则撮合：T+1、整手 100 股、涨跌停、佣金与印花税都算进去。</p>
+          <div class="chips">
+            <span class="chip"><b>日线包</b><i>→</i>本地回测</span>
+            <span class="chip"><b>QMT 脚本</b><i>→</i>25 个 MCP 工具</span>
+          </div>
+          <div class="cta">
+            <a class="btn" href="#download">下载 AlphaX</a>
+            <a class="btn ghost" href="tutorial.html">先看教程</a>
+          </div>
+          <p class="meta">免费 · macOS 与 Windows · <a href="#download">安装包自带运行环境</a></p>
+        </div>
+
+        <div class="shot" role="img" aria-label="AlphaX 的回测结果窗口：600519.SH 双均线的净值、KPI 与逐笔成交">
+          <div class="win">
+            <div class="win__bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win__crumb"><b>600519.SH</b> · 双均线 · 2020-01-01 → 2024-12-31</span>
+            </div>
+            <div class="win__body">
+              <div class="kpis">
+                <div><small>总收益</small><b class="up">+18.4%</b></div>
+                <div><small>年化</small><b>+3.4%</b></div>
+                <div><small>最大回撤</small><b>−12.6%</b></div>
+                <div><small>交易</small><b>24 笔</b></div>
+              </div>
+              <div class="curve">
+                <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="base" d="M0 78.5H400"/>
+                  <path class="area" d="M0 62 26 57 52 64 78 55 104 60 130 49 156 54 182 44 208 50 234 38 260 46 286 33 312 41 338 27 364 34 400 22V96H0Z"/>
+                  <path class="eq" d="M0 62 26 57 52 64 78 55 104 60 130 49 156 54 182 44 208 50 234 38 260 46 286 33 312 41 338 27 364 34 400 22"/>
+                </svg>
+                <div class="cap"><span>2020-01</span><span>净值 vs 基准 000300.SH</span><span>2024-12</span></div>
+              </div>
+              <table class="tbl">
+                <thead><tr><th>日期</th><th>方向</th><th>标的</th><th>成交额</th></tr></thead>
+                <tbody>
+                  <tr><td><time>2020-03-05</time></td><td><span class="side">买入</span></td><td>600519.SH · 100 股</td><td>1,061.00</td></tr>
+                  <tr><td><time>2021-02-18</time></td><td><span class="side sell">卖出</span></td><td>600519.SH · 100 股</td><td>2,340.50</td></tr>
+                  <tr><td><time>2022-11-02</time></td><td><span class="side">买入</span></td><td>600519.SH · 100 股</td><td>1,428.00</td></tr>
+                </tbody>
+              </table>
+              <div class="note"><em>notes</em><span>涨停买不进 1 笔 · 资金不足缩量 1 笔</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 和 AI 助手接得上：一排客户端 -->
+  <div class="wrap">
+    <div class="agents">
+      <p>接得上的 MCP 客户端</p>
+      <ul>
+        <li><b>dsh</b></li>
+        <li><b>Claude Code</b></li>
+        <li><b>Cursor</b></li>
+        <li><b>Codex</b></li>
+        <li><b>WorkBuddy</b></li>
+        <li>共 25 个工具</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 产品界面 -->
+  <section id="product" aria-labelledby="product-h">
+    <div class="wrap">
+      <p class="eyebrow">产品界面</p>
+      <h2 id="product-h">一次回测，规则、成交和净值在同一屏</h2>
+      <p class="sub">左边是策略脚本清单，右边是结果：KPI、净值、回撤、逐笔成交。脚本里的 print 进运行日志，报告是一个双击就能打开的 HTML。</p>
+
+      <div class="win">
+        <div class="win__bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="win__crumb">策略 <b>双均线.py</b> · 600519.SH · 2020-01-01 → 2024-12-31</span>
+          <span style="margin-left:auto;display:flex;gap:14px" aria-hidden="true"><span style="color:var(--ink)">结果</span><span>成交</span><span>报告</span></span>
+        </div>
+        <div class="win__body">
+          <div class="kpis">
+            <div><small>总收益</small><b class="up">+18.4%</b></div>
+            <div><small>年化</small><b>+3.4%</b></div>
+            <div><small>最大回撤</small><b>−12.6%</b></div>
+            <div><small>夏普</small><b>0.34</b></div>
+          </div>
+          <div class="curve">
+            <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true">
+              <path class="base" d="M0 78.5H400"/>
+              <path class="area" d="M0 62 26 57 52 64 78 55 104 60 130 49 156 54 182 44 208 50 234 38 260 46 286 33 312 41 338 27 364 34 400 22V96H0Z"/>
+              <path class="eq" d="M0 62 26 57 52 64 78 55 104 60 130 49 156 54 182 44 208 50 234 38 260 46 286 33 312 41 338 27 364 34 400 22"/>
+            </svg>
+            <div class="cap"><span>2020-01</span><span>净值 · 基准 000300.SH</span><span>2024-12</span></div>
+          </div>
+          <table class="tbl">
+            <thead><tr><th>日期</th><th>方向</th><th>标的与数量</th><th>成交额</th></tr></thead>
+            <tbody>
+              <tr><td><time>2020-03-05</time></td><td><span class="side">买入</span></td><td>600519.SH · 100 股 · 整手</td><td>1,061.00</td></tr>
+              <tr><td><time>2021-02-18</time></td><td><span class="side sell">卖出</span></td><td>600519.SH · 100 股 · 卖出印花税</td><td>2,340.50</td></tr>
+              <tr><td><time>2022-11-02</time></td><td><span class="side">买入</span></td><td>600519.SH · 100 股 · 资金不足缩量</td><td>1,428.00</td></tr>
+              <tr><td><time>2023-05-16</time></td><td><span class="side sell">卖出</span></td><td>600519.SH · 100 股 · T+1 后可卖</td><td>1,689.00</td></tr>
+            </tbody>
+          </table>
+          <div class="note"><em>notes</em><span>涨停买不进 1 笔 · 资金不足缩量 1 笔</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 四件事 -->
+  <section id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <p class="eyebrow">四件事</p>
+      <h2 id="features-h">数据、脚本、撮合、因子。<span>一个应用里做完。</span></h2>
+      <p class="sub">每一格都是产品里真实存在的一块，不是宣传话术。</p>
+
+      <div class="grid3 grid2">
+        <div>
+          <h3>把日线包同步到本机</h3>
+          <p>解析下载页比对版本，版本没变就跳过下载；解压后按证券目录清掉 B 股、转债和板块指数。删除前先预演，<code>12,012 → 5,377</code> 只 A 股可回测。</p>
+        </div>
+        <div>
+          <h3>把 QMT 脚本搬进来</h3>
+          <p><code>init</code>、<code>handlebar</code>、<code>passorder</code> 是预置全局，<code>from xtquant import xtdata</code> 直接能 import。保存不校验，检查按钮单独报行号。</p>
+        </div>
+        <div>
+          <h3>按 A 股规则撮合</h3>
+          <p>信号在收盘产生，市价单下一根 bar 开盘成交。一字涨停买不进，跌停卖不出，买入按 100 股整手，被拒的单写进 <code>result.notes</code>。</p>
+        </div>
+        <div>
+          <h3>把因子做完就记账</h3>
+          <p>IC、分层、换手、相关性一次跑完。因子保存前要过前缀截断和尾部打乱两项前视检查，缺一项不保存。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 三处易错 -->
+  <section id="flow" aria-labelledby="flow-h">
+    <div class="wrap">
+      <p class="eyebrow">容易算错的地方</p>
+      <h2 id="flow-h">同一份日线，算法不同结论就不同</h2>
+      <p class="sub">三处最常见的偏差，以及 AlphaX 在每一处怎么处理。</p>
+
+      <div class="tbl-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>问题</th><th>现在怎么做</th><th>用 AlphaX 怎么做</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>复权</td>
+              <td>拿不复权价当复权价，长周期遇到送转就跳空。</td>
+              <td>三档可选，因子缓存到本地，断网退回不复权并在 <code>notes</code> 标注。</td>
+            </tr>
+            <tr>
+              <td>成本</td>
+              <td>佣金按万分之几估一个，印花税忘了算。</td>
+              <td>佣金万 2.5 最低 5 元，卖出印花税万 5，过户费十万分之一，撮合与报告共用一套费用函数。</td>
+            </tr>
+            <tr>
+              <td>复现</td>
+              <td>参数试了十几组，哪一组跑过记不清。</td>
+              <td>每次扫描写进 <code>runs.jsonl</code>，样本外默认拒绝重叠。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="split" style="margin-top:36px">
+        <div>
+          <h3 style="font-size:18px;margin-bottom:12px">回测参数</h3>
+          <ul>
+            <li><b>佣金</b> 0.025%，最低 5 元</li>
+            <li><b>印花税</b> 0.05%，仅卖出</li>
+            <li><b>过户费</b> 0.001%，双向</li>
+            <li><b>滑点</b> 2 bp，按基点</li>
+            <li><b>复权</b> 前复权，锚定最后一根 bar</li>
+            <li><b>建仓比例</b> 95%，整手 100 股</li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="font-size:18px;margin-bottom:12px">一套费用，三处共用</h3>
+          <p style="color:var(--ink2);font-size:15px">撮合、报告和模拟盘共用同一个 <code style="font-size:13px;background:var(--code);padding:1px 5px;border-radius:4px">a_share_fee</code>，不会两处算出两个数。</p>
+          <p style="color:var(--ink2);font-size:15px">复盘时看到的成交额、费用和报告里的数字来自同一行代码。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 现在免费 -->
+  <section id="plan" aria-labelledby="plan-h">
+    <div class="wrap">
+      <p class="eyebrow">档位</p>
+      <h2 id="plan-h">现在全部免费，<span>以后按档位收费。</span></h2>
+      <p class="sub">看盘、回测、导出、策略和因子现在都能用，不用付款。正式收费前会在应用里和价格页公布，四档已经定好。</p>
+
+      <div class="subs">
+        <div>
+          <div class="who">Go</div>
+          <div class="price">现在免费</div>
+          <p>接上 MCP，助手能跑回测、读日线和板块。</p>
+          <ul><li>实时行情与自选</li><li>指标与 K 线副图</li><li>回测与 CSV 导出</li></ul>
+          <a class="btn ghost small" href="pricing.html#plans">看这档有什么</a>
+        </div>
+        <div>
+          <div class="who">GOAT<span class="tag">推荐</span></div>
+          <div class="price">现在免费</div>
+          <p>参数扫描、多账户模拟盘、策略分享。</p>
+          <ul><li>Go 的全部</li><li>参数扫描</li><li>多账户模拟盘</li></ul>
+          <a class="btn small" href="pricing.html#plans">看这档有什么</a>
+        </div>
+        <div>
+          <div class="who">Pro</div>
+          <div class="price">现在免费</div>
+          <p>因子研究、定时任务、批量导出、板块策略。</p>
+          <ul><li>GOAT 的全部</li><li>因子研究</li><li>定时任务</li></ul>
+          <a class="btn ghost small" href="pricing.html#plans">看这档有什么</a>
+        </div>
+        <div>
+          <div class="who">Max</div>
+          <div class="price">现在免费</div>
+          <p>完整 MCP 工具集、优先支持、5 台设备同时登录。</p>
+          <ul><li>Pro 的全部</li><li>完整工具集</li><li>优先支持</li></ul>
+          <a class="btn ghost small" href="pricing.html#plans">看这档有什么</a>
+        </div>
+      </div>
+      <p class="meta">收费后每档按 MCP 点数计，看盘与回测留在免费档。</p>
+    </div>
+  </section>
+
+  <!-- 研究留痕 -->
+  <section id="ledger" aria-labelledby="ledger-h">
+    <div class="wrap">
+      <p class="eyebrow">研究留痕</p>
+      <h2 id="ledger-h">结论要有来源</h2>
+      <p class="sub">每次回测、扫描、因子评估都写进台账：用了哪些区间、动了哪些文件、有没有碰样本外。</p>
+
+      <ul class="rows">
+        <li>
+          <span class="rows__name">runs.jsonl</span>
+          <span class="rows__value">唯一事实来源</span>
+          <p>区间、参数、耗时和产物目录都在一行里，翻两个月前的扫描不用回忆。</p>
+        </li>
+        <li>
+          <span class="rows__name">样本外</span>
+          <span class="rows__value">默认拒绝重叠</span>
+          <p>传 <code style="font-size:13px">allow_holdout=true</code> 才放行，并计入曝光次数。</p>
+        </li>
+        <li>
+          <span class="rows__name">快照</span>
+          <span class="rows__value">可一键回滚</span>
+          <p>策略、指标、因子改坏了，从快照目录恢复，不用翻 git。</p>
+        </li>
+      </ul>
+      <p class="meta">台账、预算和曝光次数都在 <code style="font-family:var(--mono)">.alphax/research</code> 下，一次扫描花掉多少点，事后查得到。</p>
+    </div>
+  </section>
+
+  <!-- 数据不出本机 -->
+  <section id="research" aria-labelledby="research-h">
+    <div class="wrap">
+      <p class="eyebrow">数据留在本机</p>
+      <h2 id="research-h">行情、策略、产物，<span>都在你自己的目录里。</span></h2>
+      <p class="sub">订阅只校验点数，不上传行情。换机器时把项目目录整个拷走，行情、脚本、产物和台账一起跟过去，不用重新下载。</p>
+
+      <div class="split">
+        <ul>
+          <li><b>日线</b> · <code>data/vipdoc</code><br>通达信 .day 原始文件，32 字节定长记录，指数成交量按手换算成股。</li>
+          <li><b>策略</b> · <code>strategies/qmt</code><br>init 与 handlebar 脚本，界面里改的就是这些 .py。</li>
+          <li><b>产物</b> · <code>out/</code><br>report.html、净值、成交和 CSV，双击就能看。</li>
+        </ul>
+        <ul>
+          <li><b>台账</b> · <code>.alphax/research</code><br>runs.jsonl、预算和曝光次数，事后查得到。</li>
+          <li><b>设置</b> · <code>.alphax/settings.json</code><br>目录、导出与回测默认值；升级只补新增字段，不会重置。</li>
+          <li><b>上传</b> · 无<br>没有行情上传通道，也没有把你的脚本发到云端的路径。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下载 -->
+  <section id="download" aria-labelledby="download-h">
+    <div class="wrap">
+      <p class="eyebrow">下载</p>
+      <h2 id="download-h">装好就能跑，不用配环境</h2>
+      <p class="sub">安装包内置 Python 和全部依赖，目标机器不用另装。数据在首次启动后于「数据」页下载。</p>
+
+      <div class="plats">
+        <div>
+          <div class="os"><b>macOS · Apple 芯片</b></div>
+          <p class="file">AlphaX-macos-arm64.dmg</p>
+          <ul class="steps">
+            <li>打开 dmg，把 AlphaX 拖进「应用程序」。</li>
+            <li>被拦截时右键「打开」，或在系统设置里放行。</li>
+          </ul>
+          <a class="btn" href="https://github.com/huoshicang/AlphaX-downloads/releases/latest/download/AlphaX-macos-arm64.dmg">下载 macOS 版</a>
+        </div>
+        <div>
+          <div class="os"><b>macOS · Intel</b></div>
+          <p class="file">AlphaX-macos-x64.dmg</p>
+          <ul class="steps">
+            <li>同上，拖进「应用程序」。</li>
+            <li>首次启动后到「数据」页更新日线。</li>
+          </ul>
+          <a class="btn ghost" href="https://github.com/huoshicang/AlphaX-downloads/releases/latest/download/AlphaX-macos-x64.dmg">下载 Intel 版</a>
+        </div>
+        <div>
+          <div class="os"><b>Windows · 64 位</b></div>
+          <p class="file">AlphaX-windows-x64.zip</p>
+          <ul class="steps">
+            <li>解压后保持文件夹完整，双击 AlphaX.exe。</li>
+            <li>被 SmartScreen 拦截时选「更多信息 → 仍要运行」。</li>
+          </ul>
+          <a class="btn ghost" href="https://github.com/huoshicang/AlphaX-downloads/releases/latest/download/AlphaX-windows-x64.zip">下载 Windows 版</a>
+        </div>
+      </div>
+
+      <div class="split" style="margin-top:40px">
+        <div>
+          <h3 style="font-size:18px;margin-bottom:12px">三种启动方式</h3>
+          <ul>
+            <li><b>--server</b> · 只起服务，用浏览器打开，适合常开的机器。</li>
+            <li><b>--browser</b> · 直接开浏览器，端口被占会自动顺延。</li>
+            <li><b>--mcp</b> · stdio 服务，给 dsh、Claude Code、Cursor 拉起。</li>
+            <li><b>无参数</b> · 独立窗口，点关闭只是收进托盘。</li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="font-size:18px;margin-bottom:12px">数据放在哪</h3>
+          <ul>
+            <li><b>macOS</b> · <code>~/Library/Application Support/AlphaX</code></li>
+            <li><b>Windows</b> · <code>%LOCALAPPDATA%\AlphaX</code></li>
+            <li><b>日线</b> · <code>data/vipdoc</code></li>
+            <li><b>产物</b> · <code>out/</code></li>
+          </ul>
+          <p class="meta" style="margin-top:14px">更新安装包只换程序本体，不覆盖设置、策略和产物。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <p class="eyebrow">常见问题</p>
+      <h2 id="faq-h">装之前想确认的几件事</h2>
+      <p class="sub">没有答到的，装好以后在应用里点左上角 alphax 读文档，七篇可以跨篇搜索。</p>
+
+      <div class="faq">
+        <div class="faq__item"><h3>现在真的免费吗？</h3><p>是。看盘、回测、策略、指标、因子和导出现在都能用，不用付款。</p></div>
+        <div class="faq__item"><h3>以后怎么收费？</h3><p>按档位收，四档已经定好。价格和生效日期会在应用里和价格页提前公布。</p></div>
+        <div class="faq__item"><h3>免费版会不会少功能？</h3><p>现在全量可用。收费以后免费档保留看盘、回测和导出这些基础功能。</p></div>
+        <div class="faq__item"><h3>行情数据要自己下吗？</h3><p>在「数据」页点下载，解压后约 900MB。每天 16:00 之后才含当日数据。</p></div>
+        <div class="faq__item"><h3>港股美股能回测吗？</h3><p>不能。港股和美股只做实时行情，回测和模拟盘只跑 A 股日线。</p></div>
+        <div class="faq__item"><h3>我的 AI 助手怎么接？</h3><p>MCP stdio。设置页可以装到 dsh、Claude Code、Cursor、Codex 或 WorkBuddy，共 25 个工具。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="close-h">
+    <div class="wrap">
+      <span class="mark" style="--mark:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z%22/%3E%3C/svg%3E')" aria-hidden="true"></span>
+      <h2 id="close-h">装好，跑第一次回测</h2>
+      <p>安装包自带 Python 和依赖，双击就能开。不用注册，不用付款。</p>
+      <div class="cta">
+        <a class="btn" href="#download">下载 AlphaX</a>
+        <a class="btn ghost" href="tutorial.html">读教程</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-cols">
+      <div class="foot-brand">
+        <a class="brand" href="#top"><span class="mark" style="--mark:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z%22/%3E%3C/svg%3E')" aria-hidden="true"></span>AlphaX</a>
+        <p>A 股日线回测与研究，跑在自己电脑上。</p>
+      </div>
+      <div class="foot-col">
+        <h3>产品</h3>
+        <ul>
+          <li><a href="#product">产品界面</a></li>
+          <li><a href="#features">四件事</a></li>
+          <li><a href="#plan">档位</a></li>
+          <li><a href="pricing.html">价格</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>文档</h3>
+        <ul>
+          <li><a href="tutorial.html">客户端教程</a></li>
+          <li><a href="features.html">功能详解</a></li>
+          <li><a href="tutorial.html#1-行情">行情怎么用</a></li>
+          <li><a href="tutorial.html#16-设置">设置项</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>下载</h3>
+        <ul>
+          <li><a href="#download">macOS</a></li>
+          <li><a href="#download">Windows</a></li>
+          <li><a href="#faq">常见问题</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>&copy; 2026 AlphaX</span>
+      <a class="footer__icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">冀ICP备2026055816号</a>
+      <span>Apple 与 Windows 是各自所有者的商标</span>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="快速操作">
+  <a class="btn" href="#download">下载 AlphaX</a>
+</nav>
+
+<script>
+(() => {
+  const nav = document.getElementById('nav');
+  const menu = document.getElementById('menu');
+  const theme = document.getElementById('theme');
+
+  // 顶栏滚动后才有下边框，静止时保持干净
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+
+  // 手机菜单
+  menu.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+  });
+  document.getElementById('links').addEventListener('click', (e) => {
+    if (e.target.tagName === 'A') {
+      nav.classList.remove('open');
+      menu.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // 深色模式：三态（跟随系统 → 深色 → 浅色）
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const current = () => document.documentElement.dataset.theme
+    || (media.matches ? 'dark' : 'light');
+  theme.addEventListener('click', () => {
+    const next = current() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('alphax-theme', next); } catch (e) { /* 忽略 */ }
+    theme.setAttribute('aria-label', next === 'dark' ? '切换到浅色模式' : '切换到深色模式');
+  });
+})();
+</script>
+</body>
+</html>
