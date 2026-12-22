@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>功能 — AlphaX 的数据、回测与研究</title>
+<meta name="description" content="回测、数据和研究三件事各自怎么做：A 股撮合规则、日线同步与去重、参数扫描和因子的台账留痕。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="功能 — AlphaX 的数据、回测与研究">
+<meta property="og:description" content="回测怎么撮合、数据怎么同步、研究怎么留痕，逐条拆开看。">
+<meta property="og:image" content="https://alphax.tututu.icu/share.jpg">
+<meta property="og:url" content="https://alphax.tututu.icu/features.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://alphax.tututu.icu/features.html">
+<link rel="stylesheet" href="assets/site.css">
+<script>
+(() => {
+  try {
+    const saved = localStorage.getItem('alphax-theme');
+    if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+  } catch (e) { /* 忽略 */ }
+})();
+</script>
+</head>
+<body>
+
+<a class="skip-link" href="#top">跳到正文</a>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="mark" style="--mark:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z%22/%3E%3C/svg%3E')" aria-hidden="true"></span>
+      AlphaX
+    </a>
+    <nav class="links" id="links" aria-label="主导航">
+      <a href="index.html">产品</a>
+      <a href="features.html" aria-current="page">功能</a>
+      <a href="tutorial.html">教程</a>
+      <a href="index.html#ledger">研究</a>
+      <a href="pricing.html">价格</a>
+    </nav>
+    <div class="acts">
+      <button class="icon-btn" id="theme" type="button" aria-label="切换深色模式">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 1.4v1.4M8 13.2v1.4M1.4 8h1.4M13.2 8h1.4M3.3 3.3l1 1M11.7 11.7l1 1M12.7 3.3l-1 1M4.3 11.7l-1 1"/></svg>
+      </button>
+      <a class="btn small" href="index.html#download">下载 AlphaX</a>
+      <button class="icon-btn menu" id="menu" type="button" aria-expanded="false" aria-controls="links" aria-label="打开菜单">
+        <svg class="i-open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4.5h12M2 11.5h12"/></svg>
+        <svg class="i-close" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero__grid">
+        <div>
+          <p class="eyebrow">功能详解</p>
+          <h1 id="hero-h">回测、数据、研究<br><span>各自怎么做。</span></h1>
+          <p class="lede">每一节先说问题，再说今天多数人的做法，最后说 AlphaX 怎么做、产物落在哪里。三节都拿真实界面给你看。</p>
+          <div class="cta">
+            <a class="btn" href="index.html#download">下载 AlphaX</a>
+            <a class="btn ghost" href="tutorial.html">读客户端教程</a>
+          </div>
+          <p class="meta">现在全部功能免费，不用注册。</p>
+        </div>
+        <div class="shot" role="img" aria-label="AlphaX 的策略窗口：脚本清单与一段 init、handlebar 代码">
+          <div class="win">
+            <div class="win__bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win__crumb">策略 <b>均线</b></span>
+            </div>
+            <div class="win__body">
+              <div style="display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden">
+                <div style="background:var(--card);padding:9px 12px;display:flex;justify-content:space-between;gap:12px;font-size:12.5px"><span><b>双均线.py</b><br><span style="color:var(--ink3)">金叉买入、死叉清仓</span></span><span style="color:var(--ink3);font-family:var(--mono)">2m</span></div>
+                <div style="background:var(--card);padding:9px 12px;display:flex;justify-content:space-between;gap:12px;font-size:12.5px"><span><b>ROC_选股.py</b><br><span style="color:var(--ink3)">60 日变动速率排序</span></span><span style="color:var(--ink3);font-family:var(--mono)">6m</span></div>
+                <div style="background:var(--card);padding:9px 12px;display:flex;justify-content:space-between;gap:12px;font-size:12.5px"><span><b>缺口补足.py</b><br><span style="color:var(--ink3)">分档止盈止损</span></span><span style="color:var(--up);font-size:11.5px">运行中</span></div>
+                <div style="background:var(--card);padding:9px 12px;display:flex;justify-content:space-between;gap:12px;font-size:12.5px"><span><b>MACD_金叉.py</b><br><span style="color:var(--ink3)">DIF 上穿 DEA</span></span><span style="color:var(--ink3);font-family:var(--mono)">24m</span></div>
+              </div>
+              <div class="note"><em>回测完成</em><span>24 笔成交 · 涨停买不进 1 笔</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 回测 -->
+  <section id="backtest" aria-labelledby="bt-h">
+    <div class="wrap">
+      <p class="eyebrow">回测</p>
+      <h2 id="bt-h">把 A 股规则写进撮合</h2>
+      <p class="sub">收盘价产生信号，市价单下一根 bar 开盘成交。T+1、整手、涨跌停和费用都在撮合层拦下来，被拒的单写进结果。现在多数做法：Excel 里算收益，滑点和费用按经验拍一个数。</p>
+
+      <div class="split">
+        <div>
+          <div class="win">
+            <div class="win__bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win__crumb"><b>双均线.py</b></span>
+              <span style="margin-left:auto;color:var(--ink2)">检查通过</span>
+            </div>
+            <div class="win__body">
+<pre style="margin:0;background:var(--code);border:0;border-radius:0;padding:0;overflow-x:auto"><code style="display:block;padding:14px 16px;font:12.5px/1.85 var(--mono);color:var(--ink)"><span style="color:var(--ink2)">PARAMS</span> = {<span style="color:var(--ink3)">"fast"</span>: <span style="color:var(--ink3)">5</span>, <span style="color:var(--ink3)">"slow"</span>: <span style="color:var(--ink3)">20</span>, <span style="color:var(--ink3)">"target"</span>: <span style="color:var(--ink3)">0.95</span>}
+<span style="color:var(--ink2)">def</span> <span style="color:var(--ink)">init</span>(C):
+    C.<span style="color:var(--ink)">set_universe</span>([<span style="color:var(--ink3)">"600519.SH"</span>])
+    C.<span style="color:var(--ink)">set_commission</span>(<span style="color:var(--ink3)">0.00025</span>, <span style="color:var(--ink3)">5.0</span>, <span style="color:var(--ink3)">0.0005</span>)
+<span style="color:var(--ink2)">def</span> <span style="color:var(--ink)">handlebar</span>(C):
+    df = C.<span style="color:var(--ink)">get_market_data_ex</span>([<span style="color:var(--ink3)">"close"</span>], count=<span style="color:var(--ink3)">60</span>)
+    <span style="color:var(--ink2)">if</span> closes[-<span style="color:var(--ink3)">1</span>] &gt; ma20: <span style="color:var(--ink)">order_target_percent</span>(code, target)
+    <span style="color:var(--ink2)">else</span>: <span style="color:var(--ink)">order_target_percent</span>(code, <span style="color:var(--ink3)">0</span>)</code></pre>
+              <div class="note"><span>信号在收盘产生，次日开盘成交。</span></div>
+            </div>
+          </div>
+        </div>
+        <ul>
+          <li><b>T+1 与整手</b><br>当日买入不可卖，买入向下取整到 100 股。</li>
+          <li><b>涨跌停</b><br>一字涨停买不进，跌停卖不出，都记 notes。</li>
+          <li><b>费用</b><br>佣金、印花税、过户费共用一套 a_share_fee。</li>
+          <li><b>产物</b><br>result.json、equity.csv、trades.csv 和 report.html。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数据 -->
+  <section id="data" aria-labelledby="data-h">
+    <div class="wrap">
+      <p class="eyebrow">数据</p>
+      <h2 id="data-h">每天一次，版本没变就不动</h2>
+      <p class="sub">先解析下载页比对版本，版本没变就跳过下载。解压到 <code>.incoming</code>，成功才替换，中途失败不留半套数据。现在多数做法：手动解压，失败剩半套，第二天分不清新旧。</p>
+
+      <div class="split rev">
+        <div>
+          <div class="log" role="img" aria-label="AlphaX 数据页的同步日志：版本比对、校验、原子替换，最后 5,377 只 A 股可回测">
+            <div class="log__cmd"><b>AlphaX ›</b> 下载最新数据包</div>
+            <div class="log__row"><i>▰▰▰▰▰▰▰▰</i><span>906MB / 906MB</span></div>
+            <div class="log__row"><i>✓</i><span>_hsjdayinfo.js 版本比对</span><span>与本地一致</span></div>
+            <div class="log__row"><i>✓</i><span>Content-Length 校验 zip 魔数</span><span>非网页</span></div>
+            <div class="log__row"><i>✓</i><span>解压反斜杠路径到 .incoming</span><span>原子替换</span></div>
+            <div class="log__row"><i>✓</i><span>按证券目录清 B 股 / 转债 / 板块指数</span><span>先预演</span></div>
+            <div class="log__sum">A 股 5,377 · 可回测 <span style="float:right;color:var(--ink3)">16:00 后含当日</span></div>
+          </div>
+        </div>
+        <div>
+          <ul>
+            <li><b>版本比对</b><br>页面日期来自 _hsjdayinfo.js，不写死。</li>
+            <li><b>精确大小</b><br>只信 HEAD 的 Content-Length，不信展示值。</li>
+            <li><b>中断安全</b><br>先解到 .incoming，成功才换名顶上。</li>
+            <li><b>自动清理</b><br>ST 与无用标的可按目录白名单删掉。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 研究 -->
+  <section id="research" aria-labelledby="rs-h">
+    <div class="wrap">
+      <p class="eyebrow">研究</p>
+      <h2 id="rs-h">参数和因子都留档</h2>
+      <p class="sub">扫描和因子评估都写进 <code>runs.jsonl</code>：区间、参数、耗时和产物目录。样本外区间默认拒绝重叠，要跑得显式确认。现在多数做法：结果散在几个 CSV 里，样本外跑过几次没有记录。</p>
+
+      <div class="split">
+        <div>
+          <div class="win">
+            <div class="win__bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="win__crumb"><b>参数扫描</b> · 双均线</span>
+              <span style="margin-left:auto;color:var(--ink2)">台账 1 条</span>
+            </div>
+            <div class="win__body">
+              <div class="kpis">
+                <div><small>目标</small><b>夏普</b></div>
+                <div><small>变体</small><b>36</b></div>
+                <div><small>基线</small><b>0.31</b></div>
+                <div><small>最好</small><b>0.47</b></div>
+              </div>
+              <table class="tbl">
+                <thead><tr><th>参数</th><th>年化</th><th>回撤</th><th>夏普</th></tr></thead>
+                <tbody>
+                  <tr><td style="color:var(--ink)"><b>fast=8 slow=24</b></td><td>4.1%</td><td>−11.2%</td><td>0.47</td></tr>
+                  <tr><td>fast=5 slow=20</td><td>3.4%</td><td>−12.6%</td><td>0.34</td></tr>
+                  <tr><td>fast=10 slow=30</td><td>2.9%</td><td>−14.1%</td><td>0.28</td></tr>
+                  <tr><td>fast=3 slow=12</td><td>1.7%</td><td>−18.9%</td><td>0.19</td></tr>
+                </tbody>
+              </table>
+              <div class="note"><span>写入 runs.jsonl，样本外未触碰</span></div>
+            </div>
+          </div>
+        </div>
+        <ul>
+          <li><b>网格与拉丁超立方</b><br>超限时用固定 seed 采样，结果可复现。</li>
+          <li><b>前视检查</b><br>前缀截断与尾部打乱两项，缺一不存。</li>
+          <li><b>台账</b><br>快照、diff、回滚都在 .alphax/research。</li>
+          <li><b>预算</b><br>配置只能往小改，写大了夹回上限。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 产物 -->
+  <section id="where" aria-labelledby="where-h">
+    <div class="wrap">
+      <p class="eyebrow">产物</p>
+      <h2 id="where-h">落在你自己的目录</h2>
+      <p class="sub">回测、扫描、因子历史都写在本机。换机器时整目录拷走，结果和台账一起跟过去。</p>
+
+      <ul class="rows">
+        <li>
+          <span class="rows__name">out/&lt;策略&gt;_&lt;标的&gt;/</span>
+          <span class="rows__value">每次回测一个目录</span>
+          <p>report.html、result.json、equity.csv、trades.csv 四件，report 双击就能看。</p>
+        </li>
+        <li>
+          <span class="rows__name">out/research/&lt;run_id&gt;/</span>
+          <span class="rows__value">扫描与因子</span>
+          <p>meta.json、result.json 或 sweep.json，加上 worker.log。</p>
+        </li>
+        <li>
+          <span class="rows__name">.alphax/research/snapshots/</span>
+          <span class="rows__value">可回滚</span>
+          <p>写文件前先存快照，改坏了按 id 恢复。</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="close-h">
+    <div class="wrap">
+      <h2 id="close-h">装好，跑第一次回测</h2>
+      <p>安装包自带 Python 和依赖，双击就能开。不用注册，不用付款。</p>
+      <div class="cta">
+        <a class="btn" href="index.html#download">下载 AlphaX</a>
+        <a class="btn ghost" href="tutorial.html">读教程</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-cols">
+      <div class="foot-brand">
+        <a class="brand" href="index.html"><span class="mark" style="--mark:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z%22/%3E%3C/svg%3E')" aria-hidden="true"></span>AlphaX</a>
+        <p>A 股日线回测与研究，跑在自己电脑上。</p>
+      </div>
+      <div class="foot-col">
+        <h3>功能</h3>
+        <ul>
+          <li><a href="#backtest">回测与撮合</a></li>
+          <li><a href="#data">数据同步</a></li>
+          <li><a href="#research">参数与因子</a></li>
+          <li><a href="#where">产物目录</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>产品</h3>
+        <ul>
+          <li><a href="index.html#product">产品界面</a></li>
+          <li><a href="index.html#plan">现在免费</a></li>
+          <li><a href="pricing.html">价格</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h3>文档</h3>
+        <ul>
+          <li><a href="tutorial.html">客户端教程</a></li>
+          <li><a href="index.html#faq">常见问题</a></li>
+          <li><a href="index.html#download">下载</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>&copy; 2026 AlphaX</span>
+      <a class="footer__icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">冀ICP备2026055816号</a>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="快速操作">
+  <a class="btn" href="index.html#download">下载 AlphaX</a>
+</nav>
+
+<script>
+(() => {
+  const nav = document.getElementById('nav');
+  const menu = document.getElementById('menu');
+  const theme = document.getElementById('theme');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  addEventListener('scroll', onScroll, { passive: true });
+  menu.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+  });
+  document.getElementById('links').addEventListener('click', (e) => {
+    if (e.target.tagName === 'A') {
+      nav.classList.remove('open');
+      menu.setAttribute('aria-expanded', 'false');
+    }
+  });
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const current = () => document.documentElement.dataset.theme || (media.matches ? 'dark' : 'light');
+  theme.addEventListener('click', () => {
+    const next = current() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('alphax-theme', next); } catch (e) { /* 忽略 */ }
+    theme.setAttribute('aria-label', next === 'dark' ? '切换到浅色模式' : '切换到深色模式');
+  });
+})();
+</script>
+</body>
+</html>
